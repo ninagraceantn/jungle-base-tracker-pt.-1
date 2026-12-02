@@ -162,6 +162,13 @@
 
                 <!-- Action Toolbar -->
                 <div class="flex items-center space-x-2 sm:space-x-3">
+                    <!-- Active User Switcher / Profile Badge -->
+                    <button onclick="openUserModal()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-2 border border-white/30" title="Switch User or Manage Team">
+                        <i class="fa-solid fa-user-shield text-banana-400"></i>
+                        <span id="activeUserBadge" class="max-w-[110px] sm:max-w-[160px] truncate">Admin User</span>
+                        <span id="activeUserRoleBadge" class="hidden md:inline-block px-1.5 py-0.5 rounded bg-brand-800 text-[10px] uppercase tracking-wider text-banana-300">ADMIN</span>
+                    </button>
+
                     <button onclick="openModal('recordModal')" class="bg-mango-500 hover:bg-mango-600 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm flex items-center space-x-1.5">
                         <i class="fa-solid fa-plus"></i>
                         <span class="hidden sm:inline">Add Entry</span>
@@ -369,6 +376,7 @@
                                 <th class="py-3 px-4 font-semibold">Category</th>
                                 <th class="py-3 px-4 font-semibold">Itemized Line Details / Supplier</th>
                                 <th class="py-3 px-4 font-semibold">Method</th>
+                                <th class="py-3 px-4 font-semibold">Logged By</th>
                                 <th class="py-3 px-4 font-semibold text-right">Amount (₱)</th>
                                 <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
                             </tr>
@@ -861,6 +869,71 @@
         <span id="toastMessage" class="text-sm font-medium">Action completed successfully.</span>
     </div>
 
+    <!-- Multi-User Login & Team Management Modal -->
+    <div id="userModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Team Profiles, Login & Permissions</span>
+                </h3>
+                <button onclick="closeModal('userModal')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+                <!-- Quick Profile Switcher / Login -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">1. Switch Active Team Member (Login)</h4>
+                        <span class="text-[11px] text-gray-500">All new entries record the active user</span>
+                    </div>
+                    <div id="userProfilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Dynamic User Cards -->
+                    </div>
+                </div>
+
+                <!-- Add / Edit User Account -->
+                <form id="userForm" onsubmit="handleUserSubmit(event)" class="p-4 bg-cream-100 rounded-xl border border-cream-300 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">2. Add Team Member Account</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Full Name *</label>
+                            <input type="text" id="newUserName" required placeholder="e.g. Marco Reyes" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Role *</label>
+                            <select id="newUserRole" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold">
+                                <option value="STAFF">Staff (Log & View)</option>
+                                <option value="MANAGER">Branch Manager (Manage Branch)</option>
+                                <option value="ADMIN">Admin (Full Access)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Assigned Branch</label>
+                            <select id="newUserBranchId" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                                <option value="ALL">All Branches</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Add User Profile</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Role Permissions Reference -->
+                <div class="text-xs bg-cream-50 p-3.5 rounded-xl border border-cream-200 space-y-1 text-gray-600">
+                    <p class="font-bold text-gray-800">Role Permission Rules:</p>
+                    <p><strong class="text-brand-700">ADMIN:</strong> Can add/edit/delete all records, branches, suppliers, products, categories, budgets, and users.</p>
+                    <p><strong class="text-mango-600">MANAGER:</strong> Can add/edit transactions, products, and suppliers; cannot delete branches or wipe system data.</p>
+                    <p><strong class="text-gray-700">STAFF:</strong> Can log transactions and view dashboard/catalogs; cannot delete records or modify branches/categories.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-brand-800 text-cream-100 text-xs py-6 mt-12 border-t border-brand-700 no-print">
         <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
@@ -878,9 +951,18 @@
         const PRODUCT_KEY = 'junglebase_products_v5';
         const CATEGORY_KEY = 'junglebase_categories_v5';
         const BRANCH_KEY = 'junglebase_branches_v5';
+        const USERS_KEY = 'junglebase_users_v5';
+        const ACTIVE_USER_KEY = 'junglebase_active_user_v5';
 
         // State Variables
         let activeBranchId = 'ALL';
+        let users = [
+            { id: 'u_admin', name: 'Admin User', role: 'ADMIN', branchId: 'ALL' },
+            { id: 'u_mgr_main', name: 'Main Hub Manager', role: 'MANAGER', branchId: 'b_main' },
+            { id: 'u_staff_pk', name: 'Activity Park Staff', role: 'STAFF', branchId: 'b_north' }
+        ];
+        let activeUserId = 'u_admin';
+
         let branches = [
             { id: 'b_main', code: 'MAIN', name: 'Jungle Base Main Hub', type: 'Main Office', address: 'Central Resort & Hub', contact: '0917-000-0000', status: 'ACTIVE' },
             { id: 'b_north', code: 'PK01', name: 'Jungle Base Activity Park', type: 'Secondary Branch', address: 'Outdoor Recreation Zone', contact: '0918-111-2222', status: 'ACTIVE' }
@@ -935,6 +1017,17 @@
         // Data Storage Handlers
         function loadSavedData() {
             try {
+                const savedUsers = localStorage.getItem(USERS_KEY);
+                if (savedUsers) {
+                    const parsedUsers = JSON.parse(savedUsers);
+                    if (Array.isArray(parsedUsers) && parsedUsers.length > 0) users = parsedUsers;
+                }
+
+                const savedActiveUser = localStorage.getItem(ACTIVE_USER_KEY);
+                if (savedActiveUser && users.some(u => u.id === savedActiveUser)) {
+                    activeUserId = savedActiveUser;
+                }
+
                 const savedBranches = localStorage.getItem(BRANCH_KEY);
                 if (savedBranches) branches = JSON.parse(savedBranches);
 
@@ -966,6 +1059,8 @@
 
         function saveData() {
             try {
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+                localStorage.setItem(ACTIVE_USER_KEY, activeUserId);
                 localStorage.setItem(BRANCH_KEY, JSON.stringify(branches));
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
                 localStorage.setItem(BUDGET_CAP_KEY, monthlyCap.toString());
@@ -978,6 +1073,122 @@
         }
 
         // Navigation & UI Helpers
+        function getCurrentUser() {
+            return users.find(u => u.id === activeUserId) || users[0];
+        }
+
+        function hasPermission(action) {
+            const role = getCurrentUser().role;
+            if (role === 'ADMIN') return true;
+            if (role === 'MANAGER') {
+                return !['delete_branch', 'clear_all', 'manage_users'].includes(action);
+            }
+            // STAFF
+            return ['create_tx', 'edit_own_tx'].includes(action);
+        }
+
+        function updateUserHeaderBadge() {
+            const user = getCurrentUser();
+            const nameBadge = document.getElementById('activeUserBadge');
+            const roleBadge = document.getElementById('activeUserRoleBadge');
+            if (nameBadge) nameBadge.textContent = user.name;
+            if (roleBadge) roleBadge.textContent = user.role;
+        }
+
+        function openUserModal() {
+            const branchSelect = document.getElementById('newUserBranchId');
+            if (branchSelect) {
+                branchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
+                    branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+            }
+            renderUserProfilesList();
+            openModal('userModal');
+        }
+
+        function renderUserProfilesList() {
+            const container = document.getElementById('userProfilesList');
+            if (!container) return;
+
+            container.innerHTML = users.map(u => {
+                const isCurrent = u.id === activeUserId;
+                const br = branches.find(b => b.id === u.branchId);
+                const brLabel = u.branchId === 'ALL' ? 'All Branches' : (br ? `${br.code} - ${br.name}` : 'Assigned Branch');
+
+                return `
+                    <div class="p-3.5 rounded-xl border ${isCurrent ? 'bg-brand-50 border-brand-600 shadow-sm' : 'bg-white border-cream-300'} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-bold text-xs text-gray-900 truncate">${u.name}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${u.role === 'ADMIN' ? 'bg-brand-600 text-white' : (u.role === 'MANAGER' ? 'bg-mango-500 text-white' : 'bg-cream-200 text-gray-700')}">${u.role}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-500 truncate mt-0.5"><i class="fa-solid fa-code-branch text-[10px]"></i> ${brLabel}</p>
+                        </div>
+                        <div class="flex items-center space-x-1.5 shrink-0">
+                            ${isCurrent
+                                ? `<span class="text-[11px] font-bold text-brand-700 px-2 py-1 rounded-lg bg-brand-100">Active</span>`
+                                : `<button onclick="switchActiveUser('${u.id}')" class="text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 px-2.5 py-1 rounded-lg">Login</button>`
+                            }
+                            ${users.length > 1 && !isCurrent && hasPermission('manage_users')
+                                ? `<button onclick="deleteUserProfile('${u.id}')" class="text-gray-400 hover:text-rose-600 p-1 text-xs" title="Remove User"><i class="fa-regular fa-trash-can"></i></button>`
+                                : ''
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchActiveUser(userId) {
+            if (!users.some(u => u.id === userId)) return;
+            activeUserId = userId;
+            const user = getCurrentUser();
+            if (user.branchId && user.branchId !== 'ALL') {
+                activeBranchId = user.branchId;
+                const globalSelect = document.getElementById('globalBranchSelect');
+                if (globalSelect) globalSelect.value = activeBranchId;
+            }
+            saveData();
+            updateUserHeaderBadge();
+            renderUserProfilesList();
+            updateUI();
+            showToast(`Switched profile to ${user.name} (${user.role})`, "success");
+        }
+
+        function handleUserSubmit(e) {
+            e.preventDefault();
+            if (!hasPermission('manage_users')) {
+                showToast("Only Admins can add or manage user accounts.", "error");
+                return;
+            }
+            const name = document.getElementById('newUserName').value.trim();
+            const role = document.getElementById('newUserRole').value;
+            const branchId = document.getElementById('newUserBranchId').value;
+            if (!name) return;
+
+            users.push({
+                id: 'u_' + Date.now(),
+                name,
+                role,
+                branchId
+            });
+            saveData();
+            document.getElementById('userForm').reset();
+            renderUserProfilesList();
+            showToast(`Added user profile for ${name}`, "success");
+        }
+
+        function deleteUserProfile(userId) {
+            if (!hasPermission('manage_users')) {
+                showToast("Only Admins can remove user accounts.", "error");
+                return;
+            }
+            if (users.length <= 1 || userId === activeUserId) return;
+            users = users.filter(u => u.id !== userId);
+            saveData();
+            renderUserProfilesList();
+            showToast("User profile removed.", "info");
+        }
+
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             const targetContent = document.getElementById(`tabContent-${tabId}`);
@@ -1166,6 +1377,10 @@
         }
 
         function deleteBranch(id) {
+            if (!hasPermission('delete_branch')) {
+                showToast("Permission denied: Only Admins can delete branches.", "error");
+                return;
+            }
             if (branches.length <= 1) {
                 showToast("At least one branch must remain.", "error");
                 return;
@@ -1214,6 +1429,7 @@
 
         // Main UI Update Pipeline
         function updateUI() {
+            updateUserHeaderBadge();
             populateDropdowns();
             renderTable();
             calculateStats();
@@ -1375,6 +1591,12 @@
                             <span>${tx.paymentMethod}</span>
                         </span>
                     </td>
+                    <td class="py-3 px-4 text-xs font-medium text-gray-700 whitespace-nowrap">
+                        <span class="inline-flex items-center space-x-1 bg-cream-100 border border-cream-300 px-2 py-0.5 rounded-md text-[11px]">
+                            <i class="fa-regular fa-user text-brand-700"></i>
+                            <span>${tx.createdByName || 'Admin User'}</span>
+                        </span>
+                    </td>
                     <td class="py-3 px-4 font-bold text-right text-xs ${tx.type === 'INCOME' ? 'text-emerald-700' : 'text-rose-700'}">
                         ${tx.type === 'INCOME' ? '+' : '-'}₱${tx.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                     </td>
@@ -1466,6 +1688,7 @@
 
         function handleFormSubmit(e) {
             e.preventDefault();
+            const currentUser = getCurrentUser();
             const editingId = document.getElementById('editingId').value;
             const branchId = document.getElementById('entryBranchId').value;
             const amount = parseFloat(document.getElementById('amount').value);
@@ -1478,10 +1701,42 @@
             if (editingId) {
                 const idx = transactions.findIndex(t => t.id === editingId);
                 if (idx !== -1) {
-                    transactions[idx] = { id: editingId, branchId, type: currentFormType, amount, category, paymentMethod, date, notes, supplierId, items: transactionLineItems };
+                    const existing = transactions[idx];
+                    if (currentUser.role === 'STAFF' && existing.createdById && existing.createdById !== currentUser.id) {
+                        showToast("Staff can only edit entries they created.", "error");
+                        return;
+                    }
+                    transactions[idx] = {
+                        ...existing,
+                        id: editingId,
+                        branchId,
+                        type: currentFormType,
+                        amount,
+                        category,
+                        paymentMethod,
+                        date,
+                        notes,
+                        supplierId,
+                        items: transactionLineItems,
+                        updatedById: currentUser.id,
+                        updatedByName: currentUser.name
+                    };
                 }
             } else {
-                transactions.push({ id: 'tx_' + Date.now(), branchId, type: currentFormType, amount, category, paymentMethod, date, notes, supplierId, items: transactionLineItems });
+                transactions.push({
+                    id: 'tx_' + Date.now(),
+                    branchId,
+                    type: currentFormType,
+                    amount,
+                    category,
+                    paymentMethod,
+                    date,
+                    notes,
+                    supplierId,
+                    items: transactionLineItems,
+                    createdById: currentUser.id,
+                    createdByName: currentUser.name
+                });
             }
 
             saveData();
@@ -1491,6 +1746,12 @@
         }
 
         function deleteTransaction(id) {
+            const currentUser = getCurrentUser();
+            const tx = transactions.find(t => t.id === id);
+            if (currentUser.role === 'STAFF' && tx && tx.createdById !== currentUser.id) {
+                showToast("Staff can only delete their own entries.", "error");
+                return;
+            }
             if (window.confirm("Delete this transaction entry?")) {
                 transactions = transactions.filter(t => t.id !== id);
                 saveData();
@@ -1852,6 +2113,10 @@
         }
 
         function confirmClearAll() {
+            if (!hasPermission('clear_all')) {
+                showToast("Permission denied: Only Admins can clear all system data.", "error");
+                return;
+            }
             if (window.confirm("Are you sure you want to clear ALL transactions, products, suppliers, and custom categories?")) {
                 transactions = [];
                 suppliers = [];
