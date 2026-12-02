@@ -15,7 +15,7 @@
             theme: {
                 extend: {
                     colors: {
-                        // "Fruit in a loop" Palette integration
+                        // "Fruit in a Loop" Palette integration
                         brand: {
                             50: '#F9F7E8',
                             100: '#EFE3B3', // cherimoya
@@ -91,7 +91,7 @@
                 background-color: #FFFFFF !important;
                 color: #000000 !important;
             }
-            header, nav, .no-print, button, input, select, footer, #toast, .action-column {
+            #authGateScreen, header, nav, .no-print, button, input, select, footer, #toast, .action-column {
                 display: none !important;
             }
             .print-only {
@@ -117,518 +117,757 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-brand-600 selection:text-white">
 
-    <!-- Print Header Summary Banner -->
-    <div class="print-only p-6 border-b border-gray-400 mb-6">
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">Jungle Base Leisure Hub Inc Tracker</h1>
-                <p class="text-xs text-gray-600" id="printReportDate">Generated on: </p>
-                <p class="text-xs font-semibold text-brand-700 mt-1" id="printReportBranch">Active Filter: All Branches</p>
-                <p class="text-xs text-gray-600 mt-0.5" id="printReportAccount">Bank Account Filter: All Accounts</p>
-            </div>
-            <div class="text-right text-xs text-gray-600">
-                <p class="font-bold">Jungle Base Leisure Hub Inc</p>
-                <p>Enterprise Accounting & Operations</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header Navigation -->
-    <header class="glass-header text-white shadow-lg sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="h-16 flex items-center justify-between gap-2">
-                <div class="flex items-center space-x-3 min-w-0">
-                    <div class="bg-white/20 p-2.5 rounded-xl border border-white/30 shrink-0">
-                        <i class="fa-solid fa-tree text-xl text-banana-400"></i>
+    <!-- ================= FULL-SCREEN LOG IN / SIGN UP GATE ================= -->
+    <section id="authGateScreen" class="fixed inset-0 z-50 bg-cream-100 overflow-y-auto flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-cream-300 overflow-hidden my-auto">
+            <!-- Gate Top Banner -->
+            <div class="bg-brand-600 px-6 py-6 text-white">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-2xl text-banana-400 shrink-0">
+                        <i class="fa-solid fa-tree"></i>
                     </div>
-                    <div class="min-w-0">
-                        <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-wide text-white truncate">Jungle Base Leisure Hub Inc Tracker</h1>
-                        <p class="text-xs text-brand-50 font-light hidden sm:block truncate">Multi-Branch, Multi-Bank & Operations Tracker</p>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide leading-tight">Jungle Base Leisure Hub Inc Tracker</h1>
+                        <p class="text-xs sm:text-sm text-brand-50 mt-0.5">Sign in or create an account to access multi-branch & bank records</p>
                     </div>
-                </div>
-
-                <!-- Global Branch Switcher -->
-                <div class="flex items-center space-x-2 bg-white/20 px-3 py-1.5 rounded-xl border border-white/30 shrink-0">
-                    <i class="fa-solid fa-code-branch text-banana-400 text-xs"></i>
-                    <label for="globalBranchSelect" class="text-xs font-semibold text-white hidden md:inline">Branch:</label>
-                    <select id="globalBranchSelect" onchange="onGlobalBranchChange(this.value)" class="bg-brand-800 text-white text-xs font-bold py-1 px-2.5 rounded-lg focus:outline-none border border-white/30 cursor-pointer">
-                        <option value="ALL">All Branches (Consolidated)</option>
-                    </select>
-                </div>
-
-                <!-- Action Toolbar -->
-                <div class="flex items-center space-x-2 shrink-0">
-                    <!-- Active User Switcher / Profile Badge -->
-                    <button onclick="openUserModal('login')" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-2 border border-white/30" title="Log In, Sign Up, or Switch User">
-                        <i class="fa-solid fa-user-shield text-banana-400"></i>
-                        <span id="activeUserBadge" class="max-w-[90px] sm:max-w-[140px] truncate">Admin User</span>
-                        <span id="activeUserRoleBadge" class="hidden lg:inline-block px-1.5 py-0.5 rounded bg-brand-800 text-[10px] uppercase tracking-wider text-banana-300">ADMIN</span>
-                    </button>
-
-                    <button onclick="logoutCurrentUser()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-2 rounded-xl text-xs font-medium transition-colors flex items-center space-x-1 border border-white/30" title="Log Out / Switch Account">
-                        <i class="fa-solid fa-right-from-bracket text-banana-400"></i>
-                    </button>
-
-                    <button onclick="openModal('recordModal')" class="bg-mango-500 hover:bg-mango-600 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm flex items-center space-x-1.5">
-                        <i class="fa-solid fa-plus"></i>
-                        <span class="hidden sm:inline">Add Entry</span>
-                    </button>
-                    <button onclick="triggerPrint()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Print Report">
-                        <i class="fa-solid fa-print text-banana-400"></i>
-                    </button>
-                    <button onclick="exportToCSV()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Export CSV">
-                        <i class="fa-solid fa-file-csv text-white"></i>
-                    </button>
                 </div>
             </div>
 
-            <!-- Tabbed Module Navigation Bar -->
-            <nav class="flex space-x-2 border-t border-white/20 py-2 no-print overflow-x-auto">
-                <button id="tabBtn-dashboard" onclick="switchTab('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 bg-white/30 text-white whitespace-nowrap">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <span>Transactions & Dashboard</span>
-                </button>
-                <button id="tabBtn-banks" onclick="switchTab('banks')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
-                    <i class="fa-solid fa-landmark"></i>
-                    <span>Bank Accounts</span>
-                </button>
-                <button id="tabBtn-branches" onclick="switchTab('branches')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
-                    <i class="fa-solid fa-building-user"></i>
-                    <span>Branches</span>
-                </button>
-                <button id="tabBtn-products" onclick="switchTab('products')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                    <span>Products & Catalog</span>
-                </button>
-                <button id="tabBtn-suppliers" onclick="switchTab('suppliers')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
-                    <i class="fa-solid fa-truck-field"></i>
-                    <span>Suppliers</span>
-                </button>
-                <button id="tabBtn-categories" onclick="switchTab('categories')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
-                    <i class="fa-solid fa-tags"></i>
-                    <span>Categories</span>
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Main Workspace Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-grow space-y-8">
-
-        <!-- ================= TAB 1: DASHBOARD & TRANSACTIONS ================= -->
-        <div id="tabContent-dashboard" class="tab-content space-y-8">
-            <!-- Key Stats -->
-            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Total Income</p>
-                        <h2 id="totalIncome" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">₱0.00</h2>
-                        <p class="text-xs text-gray-400 mt-1" id="incomeCount">0 income records</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner">
-                        <i class="fa-solid fa-arrow-trend-up"></i>
-                    </div>
+            <div class="p-6 sm:p-8 space-y-6">
+                <!-- Mode Switcher: Log In vs Sign Up -->
+                <div class="grid grid-cols-2 gap-2 p-1.5 bg-cream-100 rounded-2xl border border-cream-300">
+                    <button type="button" id="gateTabLoginBtn" onclick="setGateMode('login')"
+                        class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center space-x-2 bg-brand-600 text-white shadow">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Log In</span>
+                    </button>
+                    <button type="button" id="gateTabSignupBtn" onclick="setGateMode('signup')"
+                        class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center space-x-2 text-gray-700 hover:text-gray-900">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Sign Up</span>
+                    </button>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Total Expenses</p>
-                        <h2 id="totalExpenses" class="text-2xl sm:text-3xl font-extrabold text-guava-600">₱0.00</h2>
-                        <p class="text-xs text-gray-400 mt-1" id="expenseCount">0 expense records</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-guava-400/20 text-guava-600 flex items-center justify-center text-xl shadow-inner">
-                        <i class="fa-solid fa-arrow-trend-down"></i>
-                    </div>
+                <!-- Gate Feedback Banner -->
+                <div id="gateAlertBox" class="hidden text-xs font-semibold px-4 py-3 rounded-xl border flex items-center space-x-2">
+                    <i id="gateAlertIcon" class="fa-solid fa-circle-info"></i>
+                    <span id="gateAlertText"></span>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Net Savings / Cash Flow</p>
-                        <h2 id="netBalance" class="text-2xl sm:text-3xl font-extrabold text-brand-700">₱0.00</h2>
-                        <p class="text-xs font-medium mt-1" id="savingsRate">Savings Rate: 0%</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl shadow-inner">
-                        <i class="fa-solid fa-scale-balanced"></i>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Bank & Cash Liquidity</p>
-                        <h2 id="totalBankLiquidity" class="text-2xl sm:text-3xl font-extrabold text-mango-600">₱0.00</h2>
-                        <p class="text-xs text-gray-400 mt-1" id="bankLiquiditySubtitle">0 active accounts</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-banana-300/40 text-mango-600 flex items-center justify-center text-xl shadow-inner">
-                        <i class="fa-solid fa-landmark"></i>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Budget Cap Monitoring -->
-            <section class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 space-y-4 no-print">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream-200 pb-3">
-                    <div class="flex items-center space-x-2">
-                        <div class="w-8 h-8 rounded-lg bg-banana-400/40 text-brand-800 flex items-center justify-center font-bold text-sm">
-                            <i class="fa-solid fa-bullseye"></i>
+                <!-- LOG IN PANEL -->
+                <div id="gateLoginPanel" class="space-y-5">
+                    <form id="gateLoginForm" onsubmit="handleGateLogin(event)" class="space-y-4">
+                        <div>
+                            <label for="gateLoginIdentifier" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">Email or Full Name *</label>
+                            <input type="text" id="gateLoginIdentifier" required placeholder="Enter your email or account name"
+                                class="w-full px-4 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
                         <div>
-                            <h2 class="text-base font-bold text-gray-800">Monthly Budget Cap Monitoring</h2>
-                            <p class="text-xs text-gray-500">Track current month spending against target</p>
+                            <label for="gateLoginPin" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">4-Digit PIN / Passcode *</label>
+                            <input type="password" id="gateLoginPin" required placeholder="Enter PIN"
+                                class="w-full px-4 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <label for="monthlyCapInput" class="text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Monthly Cap (₱):</label>
-                        <input type="number" id="monthlyCapInput" step="500" min="0" placeholder="Set Cap" onchange="updateBudgetCap(this.value)"
-                            class="w-36 px-3 py-1.5 text-xs bg-cream-100 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 font-bold text-gray-800">
-                    </div>
-                </div>
+                        <button type="submit"
+                            class="w-full py-3 bg-mango-500 hover:bg-mango-600 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-lock-open"></i>
+                            <span>Log In to Tracker</span>
+                        </button>
+                    </form>
 
-                <div class="space-y-2">
-                    <div class="flex justify-between items-center text-xs font-semibold">
-                        <span id="budgetStatusText" class="text-gray-600">Spent: ₱0.00 / ₱0.00</span>
-                        <span id="budgetPercentage" class="text-brand-700 font-bold">0% used</span>
-                    </div>
-                    <div class="w-full h-3.5 bg-cream-200 rounded-full overflow-hidden p-0.5 border border-cream-300">
-                        <div id="budgetProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-500 w-0"></div>
-                    </div>
-                    <div id="budgetAlertBanner" class="hidden text-xs px-3 py-2 rounded-xl flex items-center space-x-2">
-                        <i id="budgetAlertIcon" class="fa-solid fa-circle-info"></i>
-                        <span id="budgetAlertText"></span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Visual Analytics Charts -->
-            <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 no-print">
-                <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-cream-300 space-y-4">
-                    <div class="border-b border-cream-200 pb-3 flex items-center justify-between">
-                        <h2 class="text-base font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-brand-600"></i>
-                            Category Expense Breakdown
-                        </h2>
-                    </div>
-                    <div class="relative h-64 w-full flex items-center justify-center">
-                        <canvas id="categoryChart"></canvas>
-                        <div id="noCatChartData" class="hidden absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-white/90">
-                            <i class="fa-solid fa-chart-pie text-4xl mb-2 text-cream-300"></i>
-                            <p class="text-xs font-medium">No expenses logged yet</p>
+                    <!-- Registered Accounts Quick Access / Empty State CTA -->
+                    <div id="gateRegisteredAccountsSection" class="pt-4 border-t border-cream-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-brand-700">Registered Accounts</h2>
+                            <span id="gateAccountCountLabel" class="text-[11px] text-gray-500">0 accounts</span>
+                        </div>
+                        <div id="gateAccountsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-44 overflow-y-auto pr-1">
+                            <!-- Populated dynamically when users exist -->
+                        </div>
+                        <div id="gateNoAccountsBox" class="hidden p-4 rounded-2xl bg-cream-50 border border-dashed border-cream-400 text-center space-y-2.5">
+                            <p class="text-xs font-semibold text-gray-700">No user accounts exist yet in this workspace.</p>
+                            <button type="button" onclick="openFirstAdminSignup()"
+                                class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-sm inline-flex items-center space-x-1.5">
+                                <i class="fa-solid fa-user-shield"></i>
+                                <span>Create First Admin Account</span>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Branch Comparison Chart -->
-                <div class="lg:col-span-8 bg-white p-6 rounded-2xl shadow-sm border border-cream-300 space-y-4">
-                    <div class="border-b border-cream-200 pb-3 flex items-center justify-between">
-                        <h2 class="text-base font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-code-branch text-brand-600"></i>
-                            Branch Financial Comparison
-                        </h2>
-                        <span class="text-xs text-gray-400 font-medium">Income vs Expenses per Branch</span>
-                    </div>
-                    <div class="relative h-64 w-full flex items-center justify-center">
-                        <canvas id="branchComparisonChart"></canvas>
-                        <div id="noBranchChartData" class="hidden absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-white/90">
-                            <i class="fa-solid fa-chart-column text-4xl mb-2 text-cream-300"></i>
-                            <p class="text-xs font-medium">No branch data available</p>
+                <!-- SIGN UP PANEL -->
+                <div id="gateSignupPanel" class="hidden space-y-4">
+                    <form id="gateSignupForm" onsubmit="handleGateSignup(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="gateSignupName" class="block text-xs font-bold text-gray-700 uppercase mb-1">Full Name *</label>
+                                <input type="text" id="gateSignupName" required placeholder="e.g. Nina Grace"
+                                    class="w-full px-3.5 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label for="gateSignupEmail" class="block text-xs font-bold text-gray-700 uppercase mb-1">Email Address *</label>
+                                <input type="email" id="gateSignupEmail" required placeholder="name@junglebase.ph"
+                                    class="w-full px-3.5 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label for="gateSignupPin" class="block text-xs font-bold text-gray-700 uppercase mb-1">4-Digit PIN *</label>
+                                <input type="password" id="gateSignupPin" required minlength="4" maxlength="8" placeholder="e.g. 1234"
+                                    class="w-full px-3.5 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label for="gateSignupRole" class="block text-xs font-bold text-gray-700 uppercase mb-1">Access Role *</label>
+                                <select id="gateSignupRole"
+                                    class="w-full px-3 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="STAFF">STAFF</option>
+                                    <option value="MANAGER">MANAGER</option>
+                                    <option value="ADMIN">ADMIN</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="gateSignupBranch" class="block text-xs font-bold text-gray-700 uppercase mb-1">Assigned Branch</label>
+                                <select id="gateSignupBranch"
+                                    class="w-full px-3 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="ALL">All Branches</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <p id="gateFirstAccountHint" class="hidden text-[11px] font-semibold text-brand-700 bg-brand-50 px-3 py-2 rounded-xl border border-brand-200">
+                            First account setup: Role defaults to <strong>ADMIN</strong> so you can manage branches, bank accounts, and team users.
+                        </p>
+
+                        <button type="submit" id="gateSignupSubmitBtn"
+                            class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>Create Account & Enter Tracker</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= LOCKED WORKSPACE SHELL (HIDDEN UNTIL LOGGED IN) ================= -->
+    <div id="appWorkspace" class="hidden flex-col flex-grow justify-between">
+
+        <!-- Print Header Summary Banner -->
+        <div class="print-only p-6 border-b border-gray-400 mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Jungle Base Leisure Hub Inc Tracker</h1>
+                    <p class="text-xs text-gray-600" id="printReportDate">Generated on: </p>
+                    <p class="text-xs font-semibold text-brand-700 mt-1" id="printReportBranch">Active Filter: All Branches</p>
+                    <p class="text-xs text-gray-600 mt-0.5" id="printReportAccount">Bank Account Filter: All Accounts</p>
+                </div>
+                <div class="text-right text-xs text-gray-600">
+                    <p class="font-bold">Jungle Base Leisure Hub Inc</p>
+                    <p id="printReportUser">Prepared by: -</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header Navigation -->
+        <header class="glass-header text-white shadow-lg sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <div class="bg-white/20 p-2.5 rounded-xl border border-white/30 shrink-0">
+                            <i class="fa-solid fa-tree text-xl text-banana-400"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-wide text-white truncate">Jungle Base Leisure Hub Inc Tracker</h1>
+                            <p class="text-xs text-brand-50 font-light hidden sm:block truncate">Multi-Branch, Multi-Bank & Operations Tracker</p>
                         </div>
                     </div>
-                </div>
-            </section>
 
-            <!-- Transactions Table -->
-            <section class="bg-white rounded-2xl shadow-sm border border-cream-300 overflow-hidden space-y-4 p-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cream-200 pb-4 no-print">
-                    <div>
-                        <h2 class="text-lg font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-receipt text-brand-600"></i>
-                            Transaction Records
-                        </h2>
-                        <p class="text-xs text-gray-500">Filter by bank account, type, category, search term, or date</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="filterBankAccount" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <!-- Dynamic bank account filter options -->
+                    <!-- Global Branch Switcher -->
+                    <div class="flex items-center space-x-2 bg-white/20 px-3 py-1.5 rounded-xl border border-white/30 shrink-0">
+                        <i class="fa-solid fa-code-branch text-banana-400 text-xs"></i>
+                        <label for="globalBranchSelect" class="text-xs font-semibold text-white hidden md:inline">Branch:</label>
+                        <select id="globalBranchSelect" onchange="onGlobalBranchChange(this.value)" class="bg-brand-800 text-white text-xs font-bold py-1 px-2.5 rounded-lg focus:outline-none border border-white/30 cursor-pointer">
+                            <option value="ALL">All Branches</option>
                         </select>
+                    </div>
 
-                        <select id="filterType" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option value="ALL">All Types</option>
-                            <option value="EXPENSE">Expenses Only</option>
-                            <option value="INCOME">Income Only</option>
-                        </select>
-
-                        <select id="filterCategory" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <!-- Dynamic category filter options -->
-                        </select>
-
-                        <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
-                            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search notes/payee/bank..." class="pl-8 pr-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <!-- Action Toolbar & Active Session Info -->
+                    <div class="flex items-center flex-wrap gap-2 shrink-0">
+                        <!-- Active User Name, Role & Branch Pill -->
+                        <div class="bg-brand-800/80 text-white px-3 py-1.5 rounded-xl text-xs border border-white/25 flex items-center space-x-2">
+                            <i class="fa-solid fa-user-circle text-banana-400"></i>
+                            <span id="activeUserNameLabel" class="font-bold max-w-[110px] truncate">-</span>
+                            <span id="activeUserRoleLabel" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-extrabold uppercase text-banana-300">-</span>
+                            <span id="activeUserBranchLabel" class="hidden xl:inline text-[11px] text-brand-50 border-l border-white/20 pl-2">-</span>
                         </div>
 
-                        <button onclick="resetFilters()" class="px-3 py-2 text-xs font-medium text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl transition-colors">
-                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        <button onclick="logoutUser()" class="bg-guava-600 hover:bg-guava-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center space-x-1.5 shadow-sm" title="Log Out">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Log Out</span>
                         </button>
-                    </div>
-                </div>
 
-                <!-- Date Range Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-3 bg-cream-100 p-3 rounded-xl border border-cream-200 text-xs no-print">
-                    <div class="flex items-center space-x-2">
-                        <i class="fa-solid fa-calendar-range text-brand-600"></i>
-                        <span class="font-semibold text-gray-700 uppercase">Filter Date Range:</span>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <input type="date" id="filterStartDate" onchange="applyFilters()" class="px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <span class="text-gray-400">to</span>
-                        <input type="date" id="filterEndDate" onchange="applyFilters()" class="px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-cream-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-brand-600 text-white text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 font-semibold">Date</th>
-                                <th class="py-3 px-4 font-semibold">Branch</th>
-                                <th class="py-3 px-4 font-semibold">Type</th>
-                                <th class="py-3 px-4 font-semibold">Category</th>
-                                <th class="py-3 px-4 font-semibold">Itemized Line Details / Supplier</th>
-                                <th class="py-3 px-4 font-semibold">Bank / Payment Account</th>
-                                <th class="py-3 px-4 font-semibold">Logged By</th>
-                                <th class="py-3 px-4 font-semibold text-right">Amount (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="expenseTableBody" class="divide-y divide-cream-200 text-sm bg-white">
-                            <!-- Dynamic Transactions -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Empty State -->
-                <div id="emptyState" class="hidden text-center py-12 bg-cream-50 rounded-xl border border-dashed border-cream-300">
-                    <div class="w-16 h-16 bg-cream-200 rounded-full flex items-center justify-center mx-auto mb-3 text-brand-600">
-                        <i class="fa-solid fa-receipt text-2xl"></i>
-                    </div>
-                    <h3 class="text-sm font-bold text-gray-700">No transactions found</h3>
-                    <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1">There are no records matching your selected branch, bank account, or filter criteria.</p>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 pt-2 gap-2 no-print">
-                    <span id="filteredCount">Showing 0 entries</span>
-                    <button onclick="confirmClearAll()" class="text-guava-600 hover:text-guava-700 font-semibold transition-colors flex items-center space-x-1">
-                        <i class="fa-regular fa-trash-can"></i>
-                        <span>Clear All System Data</span>
-                    </button>
-                </div>
-            </section>
-        </div>
-
-        <!-- ================= TAB 2: BANK & PAYMENT ACCOUNTS ================= -->
-        <div id="tabContent-banks" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-landmark text-brand-600"></i>
-                            Bank & Payment Accounts
-                        </h2>
-                        <p class="text-xs text-gray-500">Manage BDO, BPI, GCash, Maya, InstaPay, Cash, and custom accounts with live balances (Opening + Income − Expense)</p>
-                    </div>
-                    <div class="flex items-center space-x-2 no-print">
-                        <button onclick="triggerPrint('banks')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1">
-                            <i class="fa-solid fa-print text-brand-600"></i>
-                            <span>Print Accounts</span>
-                        </button>
-                        <button onclick="openBankAccountModal()" class="bg-mango-500 hover:bg-mango-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5">
+                        <button onclick="openModal('recordModal')" class="bg-mango-500 hover:bg-mango-600 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm flex items-center space-x-1.5">
                             <i class="fa-solid fa-plus"></i>
-                            <span>Add Bank Account</span>
+                            <span class="hidden sm:inline">Add Entry</span>
+                        </button>
+                        <button onclick="triggerPrint()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Print Report">
+                            <i class="fa-solid fa-print text-banana-400"></i>
+                        </button>
+                        <button onclick="exportToCSV()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Export CSV">
+                            <i class="fa-solid fa-file-csv text-white"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Summary Cards for Bank Accounts -->
-                <div id="bankSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Dynamic Bank Summary Cards -->
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-cream-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 font-semibold">Account / Provider</th>
-                                <th class="py-3 px-4 font-semibold">Type & Number</th>
-                                <th class="py-3 px-4 font-semibold">Branch</th>
-                                <th class="py-3 px-4 font-semibold">Status</th>
-                                <th class="py-3 px-4 font-semibold text-right">Opening (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-right">Inflows (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-right">Outflows (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-right">Current Balance (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="bankAccountsTableBody" class="divide-y divide-cream-200 text-sm bg-white">
-                            <!-- Dynamic Bank Accounts -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 3: BRANCH MANAGEMENT ================= -->
-        <div id="tabContent-branches" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-building-user text-brand-600"></i>
-                            Branch Network Directory
-                        </h2>
-                        <p class="text-xs text-gray-500">Configure business locations, resorts, activity zones, and contact details</p>
-                    </div>
-                    <button onclick="openBranchModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Add New Branch</span>
+                <!-- Tabbed Module Navigation Bar -->
+                <nav class="flex space-x-2 border-t border-white/20 py-2 no-print overflow-x-auto">
+                    <button id="tabBtn-dashboard" onclick="switchTab('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 bg-white/30 text-white whitespace-nowrap">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Transactions & Dashboard</span>
                     </button>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-cream-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 font-semibold">Code</th>
-                                <th class="py-3 px-4 font-semibold">Branch Name</th>
-                                <th class="py-3 px-4 font-semibold">Type</th>
-                                <th class="py-3 px-4 font-semibold">Address / Contact</th>
-                                <th class="py-3 px-4 font-semibold">Status</th>
-                                <th class="py-3 px-4 font-semibold text-right">Expenses (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="branchesTableBody" class="divide-y divide-cream-200 text-sm bg-white">
-                            <!-- Dynamic Branches -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 4: PRODUCTS & CATALOG ================= -->
-        <div id="tabContent-products" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-boxes-stacked text-brand-600"></i>
-                            Product & Material Catalog
-                        </h2>
-                        <p class="text-xs text-gray-500">Manage item inventory specs, standard unit prices, and linked suppliers</p>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="triggerPrint('products')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold no-print flex items-center space-x-1">
-                            <i class="fa-solid fa-print text-brand-600"></i>
-                            <span>Print Catalog</span>
-                        </button>
-                        <button onclick="openProductModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Add New Item</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-cream-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 font-semibold">SKU / Code</th>
-                                <th class="py-3 px-4 font-semibold">Branch</th>
-                                <th class="py-3 px-4 font-semibold">Item Name</th>
-                                <th class="py-3 px-4 font-semibold">Category</th>
-                                <th class="py-3 px-4 font-semibold">Preferred Supplier</th>
-                                <th class="py-3 px-4 font-semibold text-right">Standard Price (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="productsTableBody" class="divide-y divide-cream-200 text-sm bg-white">
-                            <!-- Dynamic Products -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 5: SUPPLIER DIRECTORY ================= -->
-        <div id="tabContent-suppliers" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-truck-field text-brand-600"></i>
-                            Supplier Management Directory
-                        </h2>
-                        <p class="text-xs text-gray-500">Manage vendor details, payment terms, and monitor total spend</p>
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button onclick="triggerPrint('suppliers')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold no-print flex items-center space-x-1">
-                            <i class="fa-solid fa-print text-brand-600"></i>
-                            <span>Print Directory</span>
-                        </button>
-                        <button onclick="openSupplierModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Add Supplier</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto rounded-xl border border-cream-200">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
-                                <th class="py-3 px-4 font-semibold">Supplier / Company</th>
-                                <th class="py-3 px-4 font-semibold">Contact Person</th>
-                                <th class="py-3 px-4 font-semibold">Phone & Email</th>
-                                <th class="py-3 px-4 font-semibold">Payment Terms</th>
-                                <th class="py-3 px-4 font-semibold text-right">Total Expense (₱)</th>
-                                <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="suppliersTableBody" class="divide-y divide-cream-200 text-sm bg-white">
-                            <!-- Dynamic Suppliers -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 6: CATEGORY SETTINGS ================= -->
-        <div id="tabContent-categories" class="tab-content hidden space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
-                <div class="flex justify-between items-center border-b border-cream-200 pb-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
-                            <i class="fa-solid fa-tags text-brand-600"></i>
-                            Custom Category Manager
-                        </h2>
-                        <p class="text-xs text-gray-500">Configure expense & income categories and badge colors</p>
-                    </div>
-                    <button onclick="openCategoryModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Add Category</span>
+                    <button id="tabBtn-banks" onclick="switchTab('banks')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                        <i class="fa-solid fa-landmark"></i>
+                        <span>Bank Accounts</span>
                     </button>
-                </div>
+                    <button id="tabBtn-branches" onclick="switchTab('branches')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                        <i class="fa-solid fa-building-user"></i>
+                        <span>Branches</span>
+                    </button>
+                    <button id="tabBtn-products" onclick="switchTab('products')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>Products & Catalog</span>
+                    </button>
+                    <button id="tabBtn-suppliers" onclick="switchTab('suppliers')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                        <i class="fa-solid fa-truck-field"></i>
+                        <span>Suppliers</span>
+                    </button>
+                    <button id="tabBtn-categories" onclick="switchTab('categories')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                        <i class="fa-solid fa-tags"></i>
+                        <span>Categories</span>
+                    </button>
+                    <button id="tabBtn-users" onclick="switchTab('users')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Users & Roles</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="categoriesGrid">
-                    <!-- Dynamic Categories -->
+        <!-- Main Workspace Container -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-grow space-y-8">
+
+            <!-- ================= TAB 1: DASHBOARD & TRANSACTIONS ================= -->
+            <div id="tabContent-dashboard" class="tab-content space-y-8">
+                <!-- Key Stats -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Total Income</p>
+                            <h2 id="totalIncome" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">₱0.00</h2>
+                            <p class="text-xs text-gray-400 mt-1" id="incomeCount">0 income records</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Total Expenses</p>
+                            <h2 id="totalExpenses" class="text-2xl sm:text-3xl font-extrabold text-guava-600">₱0.00</h2>
+                            <p class="text-xs text-gray-400 mt-1" id="expenseCount">0 expense records</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-guava-400/20 text-guava-600 flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Net Savings / Cash Flow</p>
+                            <h2 id="netBalance" class="text-2xl sm:text-3xl font-extrabold text-brand-700">₱0.00</h2>
+                            <p class="text-xs font-medium mt-1" id="savingsRate">Savings Rate: 0%</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Bank & Cash Liquidity</p>
+                            <h2 id="totalBankLiquidity" class="text-2xl sm:text-3xl font-extrabold text-mango-600">₱0.00</h2>
+                            <p class="text-xs text-gray-400 mt-1" id="bankLiquiditySubtitle">0 accounts</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-banana-300/40 text-mango-600 flex items-center justify-center text-xl shadow-inner">
+                            <i class="fa-solid fa-landmark"></i>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Budget Cap Monitoring -->
+                <section class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 space-y-4 no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream-200 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 rounded-lg bg-banana-400/40 text-brand-800 flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-gray-800">Monthly Budget Cap Monitoring</h2>
+                                <p class="text-xs text-gray-500">Track current month spending against target</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label for="monthlyCapInput" class="text-xs font-semibold text-gray-600 uppercase whitespace-nowrap">Monthly Cap (₱):</label>
+                            <input type="number" id="monthlyCapInput" step="500" min="0" placeholder="Set Cap" onchange="updateBudgetCap(this.value)"
+                                class="w-36 px-3 py-1.5 text-xs bg-cream-100 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 font-bold text-gray-800">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center text-xs font-semibold">
+                            <span id="budgetStatusText" class="text-gray-600">Spent: ₱0.00 / ₱0.00</span>
+                            <span id="budgetPercentage" class="text-brand-700 font-bold">0% used</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-cream-200 rounded-full overflow-hidden p-0.5 border border-cream-300">
+                            <div id="budgetProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-500 w-0"></div>
+                        </div>
+                        <div id="budgetAlertBanner" class="hidden text-xs px-3 py-2 rounded-xl flex items-center space-x-2">
+                            <i id="budgetAlertIcon" class="fa-solid fa-circle-info"></i>
+                            <span id="budgetAlertText"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Visual Analytics Charts -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 no-print">
+                    <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-cream-300 space-y-4">
+                        <div class="border-b border-cream-200 pb-3 flex items-center justify-between">
+                            <h2 class="text-base font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-brand-600"></i>
+                                Category Expense Breakdown
+                            </h2>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center">
+                            <canvas id="categoryChart"></canvas>
+                            <div id="noCatChartData" class="hidden absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-white/90">
+                                <i class="fa-solid fa-chart-pie text-4xl mb-2 text-cream-300"></i>
+                                <p class="text-xs font-medium">No expenses logged yet</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Branch Comparison Chart -->
+                    <div class="lg:col-span-8 bg-white p-6 rounded-2xl shadow-sm border border-cream-300 space-y-4">
+                        <div class="border-b border-cream-200 pb-3 flex items-center justify-between">
+                            <h2 class="text-base font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-code-branch text-brand-600"></i>
+                                Branch Financial Comparison
+                            </h2>
+                            <span class="text-xs text-gray-400 font-medium">Income vs Expenses per Branch</span>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center">
+                            <canvas id="branchComparisonChart"></canvas>
+                            <div id="noBranchChartData" class="hidden absolute inset-0 flex flex-col items-center justify-center text-gray-400 bg-white/90">
+                                <i class="fa-solid fa-chart-column text-4xl mb-2 text-cream-300"></i>
+                                <p class="text-xs font-medium">No branch data available</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transactions Table -->
+                <section class="bg-white rounded-2xl shadow-sm border border-cream-300 overflow-hidden space-y-4 p-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cream-200 pb-4 no-print">
+                        <div>
+                            <h2 class="text-lg font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-receipt text-brand-600"></i>
+                                Transaction Records
+                            </h2>
+                            <p class="text-xs text-gray-500">Filter by bank account, type, category, search term, or date</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filterBankAccount" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <!-- Dynamic bank account filter options -->
+                            </select>
+
+                            <select id="filterType" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="ALL">All Types</option>
+                                <option value="EXPENSE">Expenses Only</option>
+                                <option value="INCOME">Income Only</option>
+                            </select>
+
+                            <select id="filterCategory" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <!-- Dynamic category filter options -->
+                            </select>
+
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+                                <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search notes/payee/bank..." class="pl-8 pr-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <button onclick="resetFilters()" class="px-3 py-2 text-xs font-medium text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl transition-colors">
+                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Date Range Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-cream-100 p-3 rounded-xl border border-cream-200 text-xs no-print">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-calendar-range text-brand-600"></i>
+                            <span class="font-semibold text-gray-700 uppercase">Filter Date Range:</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="date" id="filterStartDate" onchange="applyFilters()" class="px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <span class="text-gray-400">to</span>
+                            <input type="date" id="filterEndDate" onchange="applyFilters()" class="px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-cream-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-brand-600 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold">Date</th>
+                                    <th class="py-3 px-4 font-semibold">Branch</th>
+                                    <th class="py-3 px-4 font-semibold">Type</th>
+                                    <th class="py-3 px-4 font-semibold">Category</th>
+                                    <th class="py-3 px-4 font-semibold">Itemized Line Details / Supplier</th>
+                                    <th class="py-3 px-4 font-semibold">Bank / Payment Account</th>
+                                    <th class="py-3 px-4 font-semibold">Audit Trail</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Amount (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                                <!-- Dynamic Transactions -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="hidden text-center py-12 bg-cream-50 rounded-xl border border-dashed border-cream-300">
+                        <div class="w-16 h-16 bg-cream-200 rounded-full flex items-center justify-center mx-auto mb-3 text-brand-600">
+                            <i class="fa-solid fa-receipt text-2xl"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-gray-700">No transactions found</h3>
+                        <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1">There are no records matching your selected branch, bank account, or filter criteria.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 pt-2 gap-2 no-print">
+                        <span id="filteredCount">Showing 0 entries</span>
+                        <button onclick="confirmClearAll()" class="text-guava-600 hover:text-guava-700 font-semibold transition-colors flex items-center space-x-1">
+                            <i class="fa-regular fa-trash-can"></i>
+                            <span>Clear All System Data</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ================= TAB 2: BANK & PAYMENT ACCOUNTS ================= -->
+            <div id="tabContent-banks" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-landmark text-brand-600"></i>
+                                Bank & Payment Accounts
+                            </h2>
+                            <p class="text-xs text-gray-500">Manage bank accounts, e-wallets, cash drawers, and cards with live balances (Opening + Income − Expense)</p>
+                        </div>
+                        <div class="flex items-center space-x-2 no-print">
+                            <button onclick="triggerPrint('banks')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1">
+                                <i class="fa-solid fa-print text-brand-600"></i>
+                                <span>Print Accounts</span>
+                            </button>
+                            <button onclick="openBankAccountModal()" class="bg-mango-500 hover:bg-mango-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Bank Account</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards for Bank Accounts -->
+                    <div id="bankSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Dynamic Bank Summary Cards -->
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-cream-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold">Account / Provider</th>
+                                    <th class="py-3 px-4 font-semibold">Type & Number</th>
+                                    <th class="py-3 px-4 font-semibold">Branch</th>
+                                    <th class="py-3 px-4 font-semibold">Status</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Opening (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Inflows (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Outflows (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Current Balance (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bankAccountsTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                                <!-- Dynamic Bank Accounts -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
 
-    </main>
+            <!-- ================= TAB 3: BRANCH MANAGEMENT ================= -->
+            <div id="tabContent-branches" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-building-user text-brand-600"></i>
+                                Branch Network Directory
+                            </h2>
+                            <p class="text-xs text-gray-500">Configure business locations, resorts, activity zones, and contact details</p>
+                        </div>
+                        <button onclick="openBranchModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add New Branch</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-cream-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold">Code</th>
+                                    <th class="py-3 px-4 font-semibold">Branch Name</th>
+                                    <th class="py-3 px-4 font-semibold">Type</th>
+                                    <th class="py-3 px-4 font-semibold">Address / Contact</th>
+                                    <th class="py-3 px-4 font-semibold">Status</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Expenses (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="branchesTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                                <!-- Dynamic Branches -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 4: PRODUCTS & CATALOG ================= -->
+            <div id="tabContent-products" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-boxes-stacked text-brand-600"></i>
+                                Product & Material Catalog
+                            </h2>
+                            <p class="text-xs text-gray-500">Manage item inventory specs, standard unit prices, and linked suppliers</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="triggerPrint('products')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold no-print flex items-center space-x-1">
+                                <i class="fa-solid fa-print text-brand-600"></i>
+                                <span>Print Catalog</span>
+                            </button>
+                            <button onclick="openProductModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add New Item</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-cream-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold">SKU / Code</th>
+                                    <th class="py-3 px-4 font-semibold">Branch</th>
+                                    <th class="py-3 px-4 font-semibold">Item Name</th>
+                                    <th class="py-3 px-4 font-semibold">Category</th>
+                                    <th class="py-3 px-4 font-semibold">Preferred Supplier</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Standard Price (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                                <!-- Dynamic Products -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 5: SUPPLIER DIRECTORY ================= -->
+            <div id="tabContent-suppliers" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-truck-field text-brand-600"></i>
+                                Supplier Management Directory
+                            </h2>
+                            <p class="text-xs text-gray-500">Manage vendor details, payment terms, and monitor total spend</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="triggerPrint('suppliers')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold no-print flex items-center space-x-1">
+                                <i class="fa-solid fa-print text-brand-600"></i>
+                                <span>Print Directory</span>
+                            </button>
+                            <button onclick="openSupplierModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Supplier</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-cream-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold">Supplier / Company</th>
+                                    <th class="py-3 px-4 font-semibold">Contact Person</th>
+                                    <th class="py-3 px-4 font-semibold">Phone & Email</th>
+                                    <th class="py-3 px-4 font-semibold">Payment Terms</th>
+                                    <th class="py-3 px-4 font-semibold text-right">Total Expense (₱)</th>
+                                    <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliersTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                                <!-- Dynamic Suppliers -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 6: CATEGORY SETTINGS ================= -->
+            <div id="tabContent-categories" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                    <div class="flex justify-between items-center border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-tags text-brand-600"></i>
+                                Custom Category Manager
+                            </h2>
+                            <p class="text-xs text-gray-500">Configure expense & income categories and badge colors</p>
+                        </div>
+                        <button onclick="openCategoryModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Category</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="categoriesGrid">
+                        <!-- Dynamic Categories -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 7: USERS & ROLES MANAGEMENT ================= -->
+            <div id="tabContent-users" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                                <i class="fa-solid fa-users-gear text-brand-600"></i>
+                                Users, Roles & Branch Assignments
+                            </h2>
+                            <p class="text-xs text-gray-500">View and manage team accounts, access roles, 4-digit PINs, and assigned branches</p>
+                        </div>
+                        <button onclick="openUserEditorModal()" class="bg-mango-500 hover:bg-mango-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Add User Account</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-cream-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold">Full Name</th>
+                                    <th class="py-3 px-4 font-semibold">Email</th>
+                                    <th class="py-3 px-4 font-semibold">Role</th>
+                                    <th class="py-3 px-4 font-semibold">Assigned Branch</th>
+                                    <th class="py-3 px-4 font-semibold">PIN</th>
+                                    <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersManagementTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                                <!-- Dynamic Users -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-xs bg-cream-50 p-4 rounded-xl border border-cream-200 space-y-1 text-gray-600">
+                        <p class="font-bold text-gray-800">Role Permissions Summary:</p>
+                        <p><strong class="text-brand-700">ADMIN:</strong> Full access to transactions, bank accounts, branches, products, suppliers, categories, budget caps, and user management.</p>
+                        <p><strong class="text-mango-600">MANAGER:</strong> Can manage transactions, bank accounts, products, suppliers, and budget caps; cannot delete branches, wipe all data, or manage user accounts.</p>
+                        <p><strong class="text-gray-700">STAFF:</strong> Can log new transactions and edit their own entries; cannot delete records or modify system settings.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-brand-800 text-cream-100 text-xs py-6 mt-12 border-t border-brand-700 no-print">
+            <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
+                <p class="font-medium">Jungle Base Leisure Hub Inc Tracker &copy; 2026</p>
+                <p class="text-cream-200/80">Designed for multi-branch & multi-bank business operations in PHP (₱)</p>
+            </div>
+        </footer>
+    </div>
 
     <!-- ================= MODALS SECTION ================= -->
 
-    <!-- Bank Account Modal -->
+    <!-- User Add / Edit Modal (ADMIN) -->
+    <div id="userEditorModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
+                <h3 id="userEditorModalTitle" class="font-bold text-base">Add User Account</h3>
+                <button onclick="closeModal('userEditorModal')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="userEditorForm" onsubmit="handleUserEditorSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editingUserId" value="">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Full Name *</label>
+                    <input type="text" id="editUserName" required placeholder="Full Name" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Email Address *</label>
+                    <input type="email" id="editUserEmail" required placeholder="user@junglebase.ph" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">4-Digit PIN *</label>
+                        <input type="text" id="editUserPin" required minlength="4" maxlength="8" placeholder="1234" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Role *</label>
+                        <select id="editUserRole" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
+                            <option value="STAFF">STAFF</option>
+                            <option value="MANAGER">MANAGER</option>
+                            <option value="ADMIN">ADMIN</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Assigned Branch *</label>
+                    <select id="editUserBranchId" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-semibold">
+                        <option value="ALL">All Branches</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('userEditorModal')" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bank & Payment Account Modal -->
     <div id="bankAccountModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
             <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
@@ -643,38 +882,33 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Bank / Provider *</label>
-                        <input type="text" id="bankProvider" required list="bankProviderSuggestions" placeholder="BDO, BPI, GCash, Maya..." class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
+                        <input type="text" id="bankProvider" required list="bankProviderSuggestions" placeholder="Bank, E-Wallet, Cash..." class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
                         <datalist id="bankProviderSuggestions">
-                            <option value="BDO">
-                            <option value="BPI">
-                            <option value="Metrobank">
-                            <option value="UnionBank">
-                            <option value="LandBank">
-                            <option value="GCash">
-                            <option value="Maya">
-                            <option value="InstaPay">
+                            <option value="Bank Account">
+                            <option value="E-Wallet">
                             <option value="Cash Drawer">
+                            <option value="Card">
+                            <option value="Bank Transfer">
                         </datalist>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account Type *</label>
                         <select id="bankType" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium">
-                            <option value="Checking">Checking</option>
-                            <option value="Savings">Savings</option>
+                            <option value="Bank Account">Bank Account</option>
                             <option value="E-Wallet">E-Wallet</option>
                             <option value="Cash">Cash</option>
-                            <option value="Transfer Channel">Transfer Channel</option>
+                            <option value="Card">Card</option>
                         </select>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account Name / Label *</label>
-                    <input type="text" id="bankAccountName" required placeholder="e.g. Jungle Base Operating - BDO" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    <input type="text" id="bankAccountName" required placeholder="e.g. Operating Account" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account # / Last 4 Digits</label>
-                        <input type="text" id="bankAccountNumber" placeholder="•••• 4821 or 0917..." class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account # / Last 4</label>
+                        <input type="text" id="bankAccountNumber" placeholder="Last 4 digits or ref" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Assigned Branch *</label>
@@ -691,8 +925,8 @@
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Status</label>
                         <select id="bankStatus" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
+                            <option value="ACTIVE">ACTIVE</option>
+                            <option value="INACTIVE">INACTIVE</option>
                         </select>
                     </div>
                 </div>
@@ -716,7 +950,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Branch Code *</label>
-                        <input type="text" id="branchCode" required placeholder="MNL-01" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs uppercase font-bold">
+                        <input type="text" id="branchCode" required placeholder="BR-01" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs uppercase font-bold">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Type *</label>
@@ -730,22 +964,22 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Branch Name *</label>
-                    <input type="text" id="branchName" required placeholder="Main Hub" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    <input type="text" id="branchName" required placeholder="Branch Name" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Address / Location</label>
-                    <input type="text" id="branchAddress" placeholder="Resort & Leisure Hub Address" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    <input type="text" id="branchAddress" placeholder="Location address" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Contact Info</label>
-                        <input type="text" id="branchContact" placeholder="0917-888-0000" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                        <input type="text" id="branchContact" placeholder="Phone or contact" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Status</label>
                         <select id="branchStatus" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
+                            <option value="ACTIVE">ACTIVE</option>
+                            <option value="INACTIVE">INACTIVE</option>
                         </select>
                     </div>
                 </div>
@@ -757,9 +991,9 @@
         </div>
     </div>
 
-    <!-- 1. Transaction Entry Modal -->
+    <!-- Transaction Entry Modal -->
     <div id="recordModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
-        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300" id="recordModalContainer">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
             <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
                 <h3 id="modalTitle" class="font-bold text-base flex items-center gap-2">
                     <i class="fa-solid fa-circle-plus"></i>
@@ -806,7 +1040,7 @@
                             <span>Add Item Line</span>
                         </button>
                     </div>
-                    
+
                     <div class="overflow-x-auto max-h-48 overflow-y-auto pr-1">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
@@ -823,7 +1057,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="text-[11px] text-gray-500 italic">Add items from your product catalog or enter custom line items manually.</p>
+                    <p class="text-[11px] text-gray-500 italic">Add items from your product catalog or enter custom line items manually, or enter a single amount directly below.</p>
                 </div>
 
                 <!-- Amount Field -->
@@ -854,8 +1088,9 @@
                 <!-- Bank / Payment Account & Date -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Bank / Payment Account *</label>
-                        <select id="entryBankAccountId" required class="block w-full px-3 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs font-bold">
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Bank / Payment Account</label>
+                        <select id="entryBankAccountId" class="block w-full px-3 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs font-bold">
+                            <option value="">None / Cash</option>
                         </select>
                     </div>
                     <div>
@@ -877,7 +1112,7 @@
         </div>
     </div>
 
-    <!-- 2. Product Modal -->
+    <!-- Product Modal -->
     <div id="productModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
             <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
@@ -928,7 +1163,7 @@
         </div>
     </div>
 
-    <!-- 3. Supplier Modal -->
+    <!-- Supplier Modal -->
     <div id="supplierModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
         <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
             <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
@@ -958,7 +1193,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Phone</label>
-                        <input type="text" id="suppPhone" placeholder="0917-000-0000" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                        <input type="text" id="suppPhone" placeholder="Phone number" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Email</label>
@@ -973,7 +1208,7 @@
         </div>
     </div>
 
-    <!-- 4. Category Modal -->
+    <!-- Category Modal -->
     <div id="categoryModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
             <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
@@ -1006,172 +1241,40 @@
     </div>
 
     <!-- UI Notification Toast Box -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 z-50 pointer-events-none border border-gray-700">
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 z-[60] pointer-events-none border border-gray-700">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
         <span id="toastMessage" class="text-sm font-medium">Action completed successfully.</span>
     </div>
 
-    <!-- Multi-User Login & Team Management Modal -->
-    <div id="userModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
-        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
-            <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
-                <h3 class="font-bold text-base flex items-center gap-2">
-                    <i class="fa-solid fa-users-gear"></i>
-                    <span>Account Access: Log In, Sign Up & Team Roles</span>
-                </h3>
-                <button onclick="closeModal('userModal')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
-                <!-- Auth Mode Switcher: Log In vs Sign Up -->
-                <div class="grid grid-cols-2 gap-2 p-1 bg-cream-100 rounded-xl border border-cream-300">
-                    <button type="button" id="authTabLoginBtn" onclick="setAuthModalMode('login')" class="py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-brand-600 text-white shadow">
-                        <i class="fa-solid fa-right-to-bracket"></i>
-                        <span>Log In & Profiles</span>
-                    </button>
-                    <button type="button" id="authTabSignupBtn" onclick="setAuthModalMode('signup')" class="py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900">
-                        <i class="fa-solid fa-user-plus"></i>
-                        <span>Sign Up New Account</span>
-                    </button>
-                </div>
-
-                <!-- LOG IN & QUICK PROFILES SECTION -->
-                <div id="authLoginSection" class="space-y-4">
-                    <form id="loginCredentialForm" onsubmit="handleCredentialLogin(event)" class="p-4 bg-cream-50 rounded-xl border border-cream-300 space-y-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">Log In with Email / Username & PIN</h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Email or Username *</label>
-                                <input type="text" id="loginIdentifier" required placeholder="admin@junglebase.ph" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Password / PIN *</label>
-                                <input type="password" id="loginPin" required placeholder="••••" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                            </div>
-                            <div class="flex items-end">
-                                <button type="submit" class="w-full px-4 py-2 text-xs font-bold text-white bg-mango-500 hover:bg-mango-600 rounded-xl shadow-sm transition-colors">
-                                    Log In
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-
-                    <!-- Quick Profile Switcher / Login -->
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">Quick Switch Registered Team Member</h4>
-                            <span class="text-[11px] text-gray-500">All new entries record the active user</span>
-                        </div>
-                        <div id="userProfilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- Dynamic User Cards -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SIGN UP NEW ACCOUNT SECTION -->
-                <div id="authSignupSection" class="hidden space-y-3">
-                    <form id="userForm" onsubmit="handleUserSubmit(event)" class="p-4 bg-cream-100 rounded-xl border border-cream-300 space-y-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">Create Team Member Account (Sign Up)</h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Full Name *</label>
-                                <input type="text" id="newUserName" required placeholder="Team Member Name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Email or Username *</label>
-                                <input type="text" id="newUserEmail" required placeholder="staff@junglebase.ph" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Password / PIN *</label>
-                                <input type="password" id="newUserPin" required minlength="4" placeholder="Min 4 chars/PIN" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Access Role *</label>
-                                <select id="newUserRole" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold">
-                                    <option value="STAFF">Staff (Log & View)</option>
-                                    <option value="MANAGER">Branch Manager (Manage Branch)</option>
-                                    <option value="ADMIN">Admin (Full Access)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Assigned Branch</label>
-                                <select id="newUserBranchId" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                                    <option value="ALL">All Branches</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="flex justify-end pt-1">
-                            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm flex items-center space-x-1.5">
-                                <i class="fa-solid fa-user-plus"></i>
-                                <span>Sign Up & Activate Account</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Role Permissions Reference -->
-                <div class="text-xs bg-cream-50 p-3.5 rounded-xl border border-cream-200 space-y-1 text-gray-600">
-                    <p class="font-bold text-gray-800">Role Permission Rules:</p>
-                    <p><strong class="text-brand-700">ADMIN:</strong> Can add/edit/delete all records, branches, bank accounts, suppliers, products, categories, budgets, and users.</p>
-                    <p><strong class="text-mango-600">MANAGER:</strong> Can add/edit transactions, bank accounts, products, and suppliers; cannot delete branches or wipe system data.</p>
-                    <p><strong class="text-gray-700">STAFF:</strong> Can log transactions and view dashboard/accounts/catalogs; cannot delete records or modify branches/categories.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-brand-800 text-cream-100 text-xs py-6 mt-12 border-t border-brand-700 no-print">
-        <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
-            <p class="font-medium">Jungle Base Leisure Hub Inc Tracker &copy; 2026</p>
-            <p class="text-cream-200/80">Designed for personal budgeting & multi-location business management in PHP (₱)</p>
-        </div>
-    </footer>
-
-    <!-- JavaScript Application Logic -->
     <script>
-        // Storage Keys
-        const STORAGE_KEY = 'junglebase_transactions_v6';
-        const BUDGET_CAP_KEY = 'junglebase_budget_cap_v6';
-        const SUPPLIER_KEY = 'junglebase_suppliers_v6';
-        const PRODUCT_KEY = 'junglebase_products_v6';
-        const CATEGORY_KEY = 'junglebase_categories_v6';
-        const BRANCH_KEY = 'junglebase_branches_v6';
-        const BANK_ACCOUNTS_KEY = 'junglebase_bank_accounts_v6';
-        const USERS_KEY = 'junglebase_users_v6';
-        const ACTIVE_USER_KEY = 'junglebase_active_user_v6';
+        // LocalStorage Keys (Zero pre-seeded fake transactions, banks, or branches)
+        const STORAGE_KEY = 'junglebase_v7_transactions';
+        const BUDGET_CAP_KEY = 'junglebase_v7_budget_cap';
+        const SUPPLIER_KEY = 'junglebase_v7_suppliers';
+        const PRODUCT_KEY = 'junglebase_v7_products';
+        const CATEGORY_KEY = 'junglebase_v7_categories';
+        const BRANCH_KEY = 'junglebase_v7_branches';
+        const BANK_ACCOUNTS_KEY = 'junglebase_v7_bank_accounts';
+        const USERS_KEY = 'junglebase_v7_users';
+        const SESSION_USER_KEY = 'junglebase_v7_session_user_id';
 
-        // State Variables (Zero pre-seeded transactions)
+        // Application State
         let activeBranchId = 'ALL';
-        let users = [
-            { id: 'u_admin', name: 'Admin User', email: 'admin@junglebase.ph', pin: '1234', role: 'ADMIN', branchId: 'ALL' },
-            { id: 'u_mgr_main', name: 'Main Hub Manager', email: 'manager@junglebase.ph', pin: '1234', role: 'MANAGER', branchId: 'b_main' },
-            { id: 'u_staff_pk', name: 'Activity Park Staff', email: 'staff@junglebase.ph', pin: '1234', role: 'STAFF', branchId: 'b_north' }
-        ];
-        let activeUserId = 'u_admin';
+        let users = [];
+        let sessionUserId = null;
 
-        let branches = [
-            { id: 'b_main', code: 'MAIN', name: 'Jungle Base Main Hub', type: 'Main Office', address: 'Central Resort & Hub', contact: '0917-000-0000', status: 'ACTIVE' },
-            { id: 'b_north', code: 'PK01', name: 'Jungle Base Activity Park', type: 'Secondary Branch', address: 'Outdoor Recreation Zone', contact: '0918-111-2222', status: 'ACTIVE' }
-        ];
-
-        let bankAccounts = [
-            { id: 'ba_cash_main', bankProvider: 'Cash Drawer', accountName: 'Main Hub Petty Cash', accountNumber: 'CASH-01', type: 'Cash', branchId: 'b_main', openingBalance: 0, status: 'ACTIVE' },
-            { id: 'ba_bdo_ops', bankProvider: 'BDO', accountName: 'Jungle Base Operating - BDO', accountNumber: '•••• 1048', type: 'Checking', branchId: 'ALL', openingBalance: 0, status: 'ACTIVE' },
-            { id: 'ba_gcash_hub', bankProvider: 'GCash', accountName: 'Hub Frontdesk GCash', accountNumber: '0917-555-0192', type: 'E-Wallet', branchId: 'ALL', openingBalance: 0, status: 'ACTIVE' }
-        ];
-
+        let branches = [];
+        let bankAccounts = [];
         let transactions = [];
         let suppliers = [];
         let products = [];
+
         let categories = {
             expense: ['Supplies', 'Utilities', 'Food/Meals', 'Transport', 'Operations', 'Petty Cash', 'Miscellaneous'],
             income: ['Salary/Income', 'Business/Sales', 'Investment', 'Freelance', 'Refund/Bonus']
         };
 
-        // Palette integrated category colors (#B6B644 Apple, #FFAD4F Mango, #FDA075 Cantaloupe, #F0816D Guava, #EFD46B Banana)
+        // Fruit in a Loop category badge colors
         let categoryColors = {
             'Supplies': '#B6B644',
             'Utilities': '#FDA075',
@@ -1187,63 +1290,75 @@
             'Refund/Bonus': '#F0816D'
         };
 
-        let monthlyCap = 25000;
+        let monthlyCap = 0;
         let filteredTransactions = [];
         let currentFormType = 'EXPENSE';
         let transactionLineItems = [];
         let categoryChart = null;
         let branchComparisonChart = null;
+        let chartsInitialized = false;
 
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('date');
+            if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+
             loadSavedData();
-            initCharts();
-            updateUI();
+            syncGateState();
         });
 
-        // Data Storage Handlers
+        // Storage Persistence
         function loadSavedData() {
             try {
                 const savedUsers = localStorage.getItem(USERS_KEY);
                 if (savedUsers) {
-                    const parsedUsers = JSON.parse(savedUsers);
-                    if (Array.isArray(parsedUsers) && parsedUsers.length > 0) users = parsedUsers;
+                    const parsed = JSON.parse(savedUsers);
+                    if (Array.isArray(parsed)) users = parsed;
                 }
 
-                const savedActiveUser = localStorage.getItem(ACTIVE_USER_KEY);
-                if (savedActiveUser && users.some(u => u.id === savedActiveUser)) {
-                    activeUserId = savedActiveUser;
+                const savedSession = localStorage.getItem(SESSION_USER_KEY);
+                if (savedSession && users.some(u => u.id === savedSession)) {
+                    sessionUserId = savedSession;
+                } else {
+                    sessionUserId = null;
+                    localStorage.removeItem(SESSION_USER_KEY);
                 }
 
                 const savedBranches = localStorage.getItem(BRANCH_KEY);
                 if (savedBranches) {
-                    const parsedBranches = JSON.parse(savedBranches);
-                    if (Array.isArray(parsedBranches) && parsedBranches.length > 0) branches = parsedBranches;
+                    const parsed = JSON.parse(savedBranches);
+                    if (Array.isArray(parsed)) branches = parsed;
                 }
 
                 const savedBanks = localStorage.getItem(BANK_ACCOUNTS_KEY);
                 if (savedBanks) {
-                    const parsedBanks = JSON.parse(savedBanks);
-                    if (Array.isArray(parsedBanks)) bankAccounts = parsedBanks;
+                    const parsed = JSON.parse(savedBanks);
+                    if (Array.isArray(parsed)) bankAccounts = parsed;
                 }
 
                 const savedTx = localStorage.getItem(STORAGE_KEY);
                 if (savedTx) {
-                    const parsedTx = JSON.parse(savedTx);
-                    if (Array.isArray(parsedTx)) transactions = parsedTx;
+                    const parsed = JSON.parse(savedTx);
+                    if (Array.isArray(parsed)) transactions = parsed;
                 }
 
                 const savedCap = localStorage.getItem(BUDGET_CAP_KEY);
-                if (savedCap) {
-                    monthlyCap = parseFloat(savedCap) || 25000;
-                    document.getElementById('monthlyCapInput').value = monthlyCap;
+                if (savedCap !== null) {
+                    monthlyCap = Math.max(0, parseFloat(savedCap) || 0);
+                    const capInput = document.getElementById('monthlyCapInput');
+                    if (capInput) capInput.value = monthlyCap;
                 }
 
                 const savedSuppliers = localStorage.getItem(SUPPLIER_KEY);
-                if (savedSuppliers) suppliers = JSON.parse(savedSuppliers);
+                if (savedSuppliers) {
+                    const parsed = JSON.parse(savedSuppliers);
+                    if (Array.isArray(parsed)) suppliers = parsed;
+                }
 
                 const savedProducts = localStorage.getItem(PRODUCT_KEY);
-                if (savedProducts) products = JSON.parse(savedProducts);
+                if (savedProducts) {
+                    const parsed = JSON.parse(savedProducts);
+                    if (Array.isArray(parsed)) products = parsed;
+                }
 
                 const savedCategories = localStorage.getItem(CATEGORY_KEY);
                 if (savedCategories) {
@@ -1252,14 +1367,18 @@
                     if (parsed.colors) categoryColors = parsed.colors;
                 }
             } catch (err) {
-                console.error("Error loading stored data:", err);
+                console.error("Failed to load LocalStorage data:", err);
             }
         }
 
         function saveData() {
             try {
                 localStorage.setItem(USERS_KEY, JSON.stringify(users));
-                localStorage.setItem(ACTIVE_USER_KEY, activeUserId);
+                if (sessionUserId) {
+                    localStorage.setItem(SESSION_USER_KEY, sessionUserId);
+                } else {
+                    localStorage.removeItem(SESSION_USER_KEY);
+                }
                 localStorage.setItem(BRANCH_KEY, JSON.stringify(branches));
                 localStorage.setItem(BANK_ACCOUNTS_KEY, JSON.stringify(bankAccounts));
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
@@ -1268,17 +1387,20 @@
                 localStorage.setItem(PRODUCT_KEY, JSON.stringify(products));
                 localStorage.setItem(CATEGORY_KEY, JSON.stringify({ categories, colors: categoryColors }));
             } catch (err) {
-                console.error("Error saving data:", err);
+                console.error("Failed to save LocalStorage data:", err);
             }
         }
 
-        // Multi-User & RBAC Helpers
+        // Session, Gate & Role-Based Access Control
         function getCurrentUser() {
-            return users.find(u => u.id === activeUserId) || users[0];
+            if (!sessionUserId) return null;
+            return users.find(u => u.id === sessionUserId) || null;
         }
 
         function hasPermission(action) {
-            const role = getCurrentUser().role;
+            const user = getCurrentUser();
+            if (!user) return false;
+            const role = user.role;
             if (role === 'ADMIN') return true;
             if (role === 'MANAGER') {
                 return !['delete_branch', 'clear_all', 'manage_users'].includes(action);
@@ -1287,169 +1409,398 @@
             return ['create_tx', 'edit_own_tx'].includes(action);
         }
 
-        function updateUserHeaderBadge() {
+        function syncGateState() {
             const user = getCurrentUser();
-            const nameBadge = document.getElementById('activeUserBadge');
-            const roleBadge = document.getElementById('activeUserRoleBadge');
-            if (nameBadge) nameBadge.textContent = user ? user.name : 'Logged Out';
-            if (roleBadge) roleBadge.textContent = user ? user.role : 'GUEST';
-        }
+            const gateScreen = document.getElementById('authGateScreen');
+            const workspace = document.getElementById('appWorkspace');
 
-        function setAuthModalMode(mode = 'login') {
-            const loginBtn = document.getElementById('authTabLoginBtn');
-            const signupBtn = document.getElementById('authTabSignupBtn');
-            const loginSection = document.getElementById('authLoginSection');
-            const signupSection = document.getElementById('authSignupSection');
-            if (!loginBtn || !signupBtn || !loginSection || !signupSection) return;
-
-            if (mode === 'signup') {
-                signupBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-brand-600 text-white shadow";
-                loginBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
-                signupSection.classList.remove('hidden');
-                loginSection.classList.add('hidden');
-            } else {
-                loginBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-brand-600 text-white shadow";
-                signupBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
-                loginSection.classList.remove('hidden');
-                signupSection.classList.add('hidden');
-            }
-        }
-
-        function openUserModal(initialMode = 'login') {
-            const branchSelect = document.getElementById('newUserBranchId');
-            if (branchSelect) {
-                branchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
-                    branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
-            }
-            setAuthModalMode(initialMode);
-            renderUserProfilesList();
-            openModal('userModal');
-        }
-
-        function handleCredentialLogin(e) {
-            e.preventDefault();
-            const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
-            const pin = document.getElementById('loginPin').value.trim();
-
-            const matchedUser = users.find(u =>
-                ((u.email && u.email.toLowerCase() === identifier) || u.name.toLowerCase() === identifier) &&
-                (!u.pin || u.pin === pin)
-            );
-
-            if (!matchedUser) {
-                showToast("Invalid account credentials or PIN.", "error");
+            if (!user) {
+                if (workspace) {
+                    workspace.classList.add('hidden');
+                    workspace.classList.remove('flex');
+                }
+                if (gateScreen) {
+                    gateScreen.classList.remove('hidden');
+                }
+                populateGateBranchDropdown();
+                renderGateAccountsList();
+                setGateMode('login');
                 return;
             }
 
-            document.getElementById('loginCredentialForm').reset();
-            switchActiveUser(matchedUser.id);
-            closeModal('userModal');
+            if (gateScreen) {
+                gateScreen.classList.add('hidden');
+            }
+            if (workspace) {
+                workspace.classList.remove('hidden');
+                workspace.classList.add('flex');
+            }
+
+            if (user.branchId && user.branchId !== 'ALL' && branches.some(b => b.id === user.branchId)) {
+                activeBranchId = user.branchId;
+            } else {
+                activeBranchId = 'ALL';
+            }
+
+            if (!chartsInitialized) {
+                initCharts();
+                chartsInitialized = true;
+            }
+
+            updateUI();
         }
 
-        function logoutCurrentUser() {
-            openUserModal('login');
-            showToast("Select an account or sign up to switch access.", "info");
+        function setGateMode(mode = 'login') {
+            const loginBtn = document.getElementById('gateTabLoginBtn');
+            const signupBtn = document.getElementById('gateTabSignupBtn');
+            const loginPanel = document.getElementById('gateLoginPanel');
+            const signupPanel = document.getElementById('gateSignupPanel');
+            const roleSelect = document.getElementById('gateSignupRole');
+            const firstAccountHint = document.getElementById('gateFirstAccountHint');
+
+            hideGateAlert();
+            populateGateBranchDropdown();
+
+            const isFirstAccount = users.length === 0;
+            if (roleSelect) {
+                if (isFirstAccount) {
+                    roleSelect.value = 'ADMIN';
+                }
+            }
+            if (firstAccountHint) {
+                firstAccountHint.classList.toggle('hidden', !isFirstAccount);
+            }
+
+            if (mode === 'signup') {
+                signupBtn.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center space-x-2 bg-brand-600 text-white shadow";
+                loginBtn.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center space-x-2 text-gray-700 hover:text-gray-900";
+                signupPanel.classList.remove('hidden');
+                loginPanel.classList.add('hidden');
+            } else {
+                loginBtn.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center space-x-2 bg-brand-600 text-white shadow";
+                signupBtn.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center space-x-2 text-gray-700 hover:text-gray-900";
+                loginPanel.classList.remove('hidden');
+                signupPanel.classList.add('hidden');
+            }
         }
 
-        function renderUserProfilesList() {
-            const container = document.getElementById('userProfilesList');
-            if (!container) return;
+        function openFirstAdminSignup() {
+            setGateMode('signup');
+            const roleSelect = document.getElementById('gateSignupRole');
+            if (roleSelect) roleSelect.value = 'ADMIN';
+            const nameInput = document.getElementById('gateSignupName');
+            if (nameInput) nameInput.focus();
+        }
 
-            container.innerHTML = users.map(u => {
-                const isCurrent = u.id === activeUserId;
+        function populateGateBranchDropdown() {
+            const select = document.getElementById('gateSignupBranch');
+            if (!select) return;
+            select.innerHTML = '<option value="ALL">All Branches</option>' +
+                branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+        }
+
+        function renderGateAccountsList() {
+            const listEl = document.getElementById('gateAccountsList');
+            const emptyBox = document.getElementById('gateNoAccountsBox');
+            const countLabel = document.getElementById('gateAccountCountLabel');
+            if (!listEl || !emptyBox || !countLabel) return;
+
+            countLabel.textContent = `${users.length} ${users.length === 1 ? 'account' : 'accounts'}`;
+
+            if (users.length === 0) {
+                listEl.innerHTML = '';
+                listEl.classList.add('hidden');
+                emptyBox.classList.remove('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            listEl.classList.remove('hidden');
+
+            listEl.innerHTML = users.map(u => {
                 const br = branches.find(b => b.id === u.branchId);
-                const brLabel = u.branchId === 'ALL' ? 'All Branches' : (br ? `${br.code} - ${br.name}` : 'Assigned Branch');
+                const brName = u.branchId === 'ALL' ? 'All Branches' : (br ? `${br.code} - ${br.name}` : 'Branch');
+                const roleBadgeClass = u.role === 'ADMIN'
+                    ? 'bg-brand-600 text-white'
+                    : (u.role === 'MANAGER' ? 'bg-mango-500 text-white' : 'bg-cream-200 text-gray-800');
 
                 return `
-                    <div class="p-3.5 rounded-xl border ${isCurrent ? 'bg-brand-50 border-brand-600 shadow-sm' : 'bg-white border-cream-300'} flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex items-center space-x-2">
-                                <span class="font-bold text-xs text-gray-900 truncate">${u.name}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${u.role === 'ADMIN' ? 'bg-brand-600 text-white' : (u.role === 'MANAGER' ? 'bg-mango-500 text-white' : 'bg-cream-200 text-gray-700')}">${u.role}</span>
-                            </div>
-                            <p class="text-[11px] text-gray-500 truncate mt-0.5">${u.email || 'Team Account'} • <i class="fa-solid fa-code-branch text-[10px]"></i> ${brLabel}</p>
+                    <button type="button" onclick="prefillGateLogin('${encodeURIComponent(u.email)}')"
+                        class="text-left p-3 rounded-xl border border-cream-300 hover:border-brand-600 bg-cream-50 hover:bg-brand-50 transition-all flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-xs text-gray-900 truncate">${u.name}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0 ${roleBadgeClass}">${u.role}</span>
                         </div>
-                        <div class="flex items-center space-x-1.5 shrink-0">
-                            ${isCurrent
-                                ? `<span class="text-[11px] font-bold text-brand-700 px-2 py-1 rounded-lg bg-brand-100">Active</span>`
-                                : `<button onclick="switchActiveUser('${u.id}')" class="text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 px-2.5 py-1 rounded-lg">Login</button>`
-                            }
-                            ${users.length > 1 && !isCurrent && hasPermission('manage_users')
-                                ? `<button onclick="deleteUserProfile('${u.id}')" class="text-gray-400 hover:text-guava-600 p-1 text-xs" title="Remove User"><i class="fa-regular fa-trash-can"></i></button>`
-                                : ''
-                            }
-                        </div>
-                    </div>
+                        <span class="text-[11px] text-gray-500 truncate mt-1">${u.email}</span>
+                        <span class="text-[10px] text-brand-700 font-semibold mt-0.5"><i class="fa-solid fa-code-branch mr-1"></i>${brName}</span>
+                    </button>
                 `;
             }).join('');
         }
 
-        function switchActiveUser(userId) {
-            if (!users.some(u => u.id === userId)) return;
-            activeUserId = userId;
-            const user = getCurrentUser();
-            if (user.branchId && user.branchId !== 'ALL') {
-                activeBranchId = user.branchId;
-                const globalSelect = document.getElementById('globalBranchSelect');
-                if (globalSelect) globalSelect.value = activeBranchId;
+        function prefillGateLogin(encodedEmail) {
+            const email = decodeURIComponent(encodedEmail);
+            const idInput = document.getElementById('gateLoginIdentifier');
+            const pinInput = document.getElementById('gateLoginPin');
+            if (idInput) idInput.value = email;
+            if (pinInput) {
+                pinInput.value = '';
+                pinInput.focus();
             }
-            saveData();
-            updateUserHeaderBadge();
-            renderUserProfilesList();
-            updateUI();
-            showToast(`Switched profile to ${user.name} (${user.role})`, "success");
+            showGateAlert(`Selected ${email}. Enter your PIN to log in.`, 'info');
         }
 
-        function handleUserSubmit(e) {
-            e.preventDefault();
-            const currentUser = getCurrentUser();
-            const name = document.getElementById('newUserName').value.trim();
-            const email = document.getElementById('newUserEmail').value.trim();
-            const pin = document.getElementById('newUserPin').value.trim();
-            let role = document.getElementById('newUserRole').value;
-            let branchId = document.getElementById('newUserBranchId').value;
-            if (!name || !email || !pin) return;
+        function showGateAlert(text, type = 'error') {
+            const box = document.getElementById('gateAlertBox');
+            const icon = document.getElementById('gateAlertIcon');
+            const msg = document.getElementById('gateAlertText');
+            if (!box || !icon || !msg) return;
 
-            if (!currentUser || currentUser.role !== 'ADMIN') {
-                role = 'STAFF';
-                if (branchId === 'ALL' && branches.length > 0) {
-                    branchId = branches[0].id;
-                }
+            box.classList.remove('hidden', 'bg-guava-400/20', 'text-guava-700', 'border-guava-400', 'bg-brand-50', 'text-brand-800', 'border-brand-200');
+            if (type === 'info') {
+                box.classList.add('bg-brand-50', 'text-brand-800', 'border-brand-200');
+                icon.className = 'fa-solid fa-circle-info text-brand-700';
+            } else {
+                box.classList.add('bg-guava-400/20', 'text-guava-700', 'border-guava-400');
+                icon.className = 'fa-solid fa-circle-exclamation text-guava-600';
+            }
+            msg.textContent = text;
+        }
+
+        function hideGateAlert() {
+            const box = document.getElementById('gateAlertBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function handleGateLogin(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('gateLoginIdentifier').value.trim().toLowerCase();
+            const pin = document.getElementById('gateLoginPin').value.trim();
+
+            const matched = users.find(u =>
+                ((u.email && u.email.toLowerCase() === identifier) || (u.name && u.name.toLowerCase() === identifier)) &&
+                String(u.pin) === pin
+            );
+
+            if (!matched) {
+                showGateAlert('Invalid email/name or PIN. Please check your credentials or sign up.', 'error');
+                return;
+            }
+
+            sessionUserId = matched.id;
+            saveData();
+            document.getElementById('gateLoginForm').reset();
+            hideGateAlert();
+            syncGateState();
+            showToast(`Welcome back, ${matched.name} (${matched.role})`, 'success');
+        }
+
+        function handleGateSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('gateSignupName').value.trim();
+            const email = document.getElementById('gateSignupEmail').value.trim();
+            const pin = document.getElementById('gateSignupPin').value.trim();
+            let role = document.getElementById('gateSignupRole').value;
+            const branchId = document.getElementById('gateSignupBranch').value || 'ALL';
+
+            if (!name || !email || pin.length < 4) {
+                showGateAlert('Please enter Full Name, Email, and a PIN of at least 4 characters.', 'error');
+                return;
+            }
+
+            if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                showGateAlert('An account with that email already exists. Please log in instead.', 'error');
+                return;
+            }
+
+            if (users.length === 0) {
+                role = 'ADMIN';
             }
 
             const newUser = {
-                id: 'u_' + Date.now(),
+                id: 'usr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                 name,
                 email,
                 pin,
                 role,
                 branchId
             };
+
             users.push(newUser);
-            activeUserId = newUser.id;
-            if (newUser.branchId && newUser.branchId !== 'ALL') {
-                activeBranchId = newUser.branchId;
-                const globalSelect = document.getElementById('globalBranchSelect');
-                if (globalSelect) globalSelect.value = activeBranchId;
-            }
+            sessionUserId = newUser.id;
             saveData();
-            document.getElementById('userForm').reset();
-            setAuthModalMode('login');
-            renderUserProfilesList();
-            updateUI();
-            showToast(`Signed up and logged in as ${name} (${role})`, "success");
+            document.getElementById('gateSignupForm').reset();
+            hideGateAlert();
+            syncGateState();
+            showToast(`Account created for ${newUser.name} (${newUser.role})`, 'success');
         }
 
-        function deleteUserProfile(userId) {
-            if (!hasPermission('manage_users')) {
-                showToast("Only Admins can remove user accounts.", "error");
+        function logoutUser() {
+            sessionUserId = null;
+            saveData();
+            syncGateState();
+            showToast('You have been logged out.', 'info');
+        }
+
+        function updateHeaderSessionBadge() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const nameEl = document.getElementById('activeUserNameLabel');
+            const roleEl = document.getElementById('activeUserRoleLabel');
+            const brEl = document.getElementById('activeUserBranchLabel');
+
+            if (nameEl) nameEl.textContent = user.name;
+            if (roleEl) roleEl.textContent = user.role;
+            if (brEl) {
+                if (user.branchId === 'ALL') {
+                    brEl.textContent = 'All Branches';
+                } else {
+                    const br = branches.find(b => b.id === user.branchId);
+                    brEl.textContent = br ? `${br.code} - ${br.name}` : 'Assigned Branch';
+                }
+            }
+        }
+
+        // Users & Roles Management Tab (ADMIN)
+        function renderUsersManagementTab() {
+            const tbody = document.getElementById('usersManagementTableBody');
+            if (!tbody) return;
+
+            const currentUser = getCurrentUser();
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
+
+            if (users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-gray-400">No user accounts found.</td></tr>`;
                 return;
             }
-            if (users.length <= 1 || userId === activeUserId) return;
+
+            tbody.innerHTML = users.map(u => {
+                const br = branches.find(b => b.id === u.branchId);
+                const brText = u.branchId === 'ALL' ? 'All Branches' : (br ? `${br.code} - ${br.name}` : 'Unassigned');
+                const isSelf = currentUser && u.id === currentUser.id;
+
+                return `
+                    <tr class="hover:bg-cream-50">
+                        <td class="py-3 px-4 font-bold text-gray-900">
+                            ${u.name}
+                            ${isSelf ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800">Current Session</span>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-xs text-gray-600">${u.email}</td>
+                        <td class="py-3 px-4 text-xs">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.role === 'ADMIN' ? 'bg-brand-600 text-white' : (u.role === 'MANAGER' ? 'bg-mango-500 text-white' : 'bg-cream-200 text-gray-800')}">${u.role}</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs font-medium text-gray-700">${brText}</td>
+                        <td class="py-3 px-4 text-xs font-mono text-gray-600">${isAdmin || isSelf ? (u.pin || '••••') : '••••'}</td>
+                        <td class="py-3 px-4 text-center action-column">
+                            ${isAdmin ? `
+                                <button onclick="openUserEditorModal('${u.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs" title="Edit User"><i class="fa-regular fa-pen-to-square"></i></button>
+                                ${!isSelf && users.length > 1 ? `
+                                    <button onclick="deleteUserAccount('${u.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs ml-1" title="Remove User"><i class="fa-regular fa-trash-can"></i></button>
+                                ` : ''}
+                            ` : `<span class="text-[11px] text-gray-400">Admin Only</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openUserEditorModal(userId = null) {
+            if (!hasPermission('manage_users')) {
+                showToast('Only ADMIN users can add or edit user accounts.', 'error');
+                return;
+            }
+
+            const branchSelect = document.getElementById('editUserBranchId');
+            if (branchSelect) {
+                branchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
+                    branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+            }
+
+            const form = document.getElementById('userEditorForm');
+            form.reset();
+
+            if (userId) {
+                const u = users.find(x => x.id === userId);
+                if (!u) return;
+                document.getElementById('userEditorModalTitle').textContent = 'Edit User Account';
+                document.getElementById('editingUserId').value = u.id;
+                document.getElementById('editUserName').value = u.name;
+                document.getElementById('editUserEmail').value = u.email;
+                document.getElementById('editUserPin').value = u.pin || '';
+                document.getElementById('editUserRole').value = u.role || 'STAFF';
+                document.getElementById('editUserBranchId').value = u.branchId || 'ALL';
+            } else {
+                document.getElementById('userEditorModalTitle').textContent = 'Add User Account';
+                document.getElementById('editingUserId').value = '';
+                document.getElementById('editUserRole').value = 'STAFF';
+                document.getElementById('editUserBranchId').value = 'ALL';
+            }
+
+            openModal('userEditorModal');
+        }
+
+        function handleUserEditorSubmit(e) {
+            e.preventDefault();
+            if (!hasPermission('manage_users')) {
+                showToast('Only ADMIN users can save user accounts.', 'error');
+                return;
+            }
+
+            const id = document.getElementById('editingUserId').value;
+            const name = document.getElementById('editUserName').value.trim();
+            const email = document.getElementById('editUserEmail').value.trim();
+            const pin = document.getElementById('editUserPin').value.trim();
+            const role = document.getElementById('editUserRole').value;
+            const branchId = document.getElementById('editUserBranchId').value;
+
+            if (!name || !email || pin.length < 4) {
+                showToast('Please enter valid name, email, and PIN (min 4 characters).', 'error');
+                return;
+            }
+
+            const duplicateEmail = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.id !== id);
+            if (duplicateEmail) {
+                showToast('Another account already uses this email address.', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = users.findIndex(u => u.id === id);
+                if (idx !== -1) {
+                    users[idx] = { ...users[idx], name, email, pin, role, branchId };
+                    showToast('User account updated.', 'success');
+                }
+            } else {
+                users.push({
+                    id: 'usr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    name,
+                    email,
+                    pin,
+                    role,
+                    branchId
+                });
+                showToast('New user account created.', 'success');
+            }
+
+            saveData();
+            closeModal('userEditorModal');
+            updateUI();
+        }
+
+        function deleteUserAccount(userId) {
+            if (!hasPermission('manage_users')) {
+                showToast('Only ADMIN users can remove accounts.', 'error');
+                return;
+            }
+            if (userId === sessionUserId || users.length <= 1) {
+                showToast('Cannot delete the active session account or the last remaining account.', 'error');
+                return;
+            }
             users = users.filter(u => u.id !== userId);
             saveData();
-            renderUserProfilesList();
-            showToast("User profile removed.", "info");
+            updateUI();
+            showToast('User account removed.', 'info');
         }
 
         // Bank & Payment Accounts Logic
@@ -1474,17 +1825,18 @@
         }
 
         function getBankAccountLabel(bankAccountId, fallbackMethod = '') {
+            if (!bankAccountId) return fallbackMethod || 'Unassigned / Cash';
             const acc = bankAccounts.find(b => b.id === bankAccountId);
             if (acc) {
                 const suffix = acc.accountNumber ? ` (${acc.accountNumber})` : '';
                 return `${acc.bankProvider} - ${acc.accountName}${suffix}`;
             }
-            return fallbackMethod || 'Unassigned Account';
+            return fallbackMethod || 'Unassigned / Cash';
         }
 
         function openBankAccountModal(accountId = null) {
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit managing bank accounts.", "error");
+                showToast('Your role does not permit managing bank accounts.', 'error');
                 return;
             }
 
@@ -1501,7 +1853,7 @@
                 document.getElementById('bankModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit Bank / Payment Account</span>';
                 document.getElementById('editingBankId').value = acc.id;
                 document.getElementById('bankProvider').value = acc.bankProvider || '';
-                document.getElementById('bankType').value = acc.type || 'Checking';
+                document.getElementById('bankType').value = acc.type || 'Bank Account';
                 document.getElementById('bankAccountName').value = acc.accountName || '';
                 document.getElementById('bankAccountNumber').value = acc.accountNumber || '';
                 document.getElementById('bankBranchId').value = acc.branchId || 'ALL';
@@ -1521,7 +1873,7 @@
         function handleBankAccountSubmit(e) {
             e.preventDefault();
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit saving bank accounts.", "error");
+                showToast('Your role does not permit saving bank accounts.', 'error');
                 return;
             }
 
@@ -1549,7 +1901,7 @@
                         openingBalance,
                         status
                     };
-                    showToast("Bank account updated successfully.", "success");
+                    showToast('Bank account updated successfully.', 'success');
                 }
             } else {
                 bankAccounts.push({
@@ -1562,7 +1914,7 @@
                     openingBalance,
                     status
                 });
-                showToast("New bank/payment account added.", "success");
+                showToast('Bank/payment account added.', 'success');
             }
 
             saveData();
@@ -1572,7 +1924,7 @@
 
         function toggleBankAccountStatus(accountId) {
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit changing account status.", "error");
+                showToast('Your role does not permit changing account status.', 'error');
                 return;
             }
             const acc = bankAccounts.find(b => b.id === accountId);
@@ -1580,33 +1932,31 @@
             acc.status = acc.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
             saveData();
             updateUI();
-            showToast(`${acc.accountName} marked as ${acc.status}.`, "info");
+            showToast(`${acc.accountName} marked as ${acc.status}.`, 'info');
         }
 
         function deleteBankAccount(accountId) {
             if (!hasPermission('clear_all')) {
-                showToast("Only Admins can delete bank accounts.", "error");
+                showToast('Only ADMIN users can delete bank accounts.', 'error');
                 return;
             }
             const inUse = transactions.some(tx => tx.bankAccountId === accountId);
             if (inUse) {
-                showToast("Account has existing transactions. Mark it Inactive instead.", "error");
+                showToast('Account is linked to existing transactions. Set it to INACTIVE instead.', 'error');
                 return;
             }
             bankAccounts = bankAccounts.filter(b => b.id !== accountId);
             saveData();
             updateUI();
-            showToast("Bank account deleted.", "info");
+            showToast('Bank account deleted.', 'info');
         }
 
         function filterTransactionsByBankAccount(accountId) {
             const filterSelect = document.getElementById('filterBankAccount');
-            if (filterSelect) {
-                filterSelect.value = accountId;
-            }
+            if (filterSelect) filterSelect.value = accountId;
             switchTab('dashboard');
             applyFilters();
-            showToast("Filtered transactions by selected bank account.", "info");
+            showToast('Filtered transactions by selected account.', 'info');
         }
 
         function renderBankAccountsTab() {
@@ -1650,7 +2000,7 @@
             `;
 
             if (visibleAccounts.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-gray-400">No bank or payment accounts configured for this branch.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-gray-400">No bank or payment accounts added yet. Click "+ Add Bank Account" to create one.</td></tr>`;
                 return;
             }
 
@@ -1703,15 +2053,24 @@
 
         // Branch Navigation & CRUD Handlers
         function onGlobalBranchChange(branchId) {
+            const user = getCurrentUser();
+            if (user && user.role === 'STAFF' && user.branchId && user.branchId !== 'ALL' && branchId !== user.branchId) {
+                activeBranchId = user.branchId;
+                const selectEl = document.getElementById('globalBranchSelect');
+                if (selectEl) selectEl.value = activeBranchId;
+                showToast('STAFF accounts are locked to their assigned branch.', 'error');
+                return;
+            }
+
             activeBranchId = branchId;
             updateUI();
-            const label = branchId === 'ALL' ? 'All Branches (Consolidated)' : branches.find(b => b.id === branchId)?.name || branchId;
+            const label = branchId === 'ALL' ? 'All Branches' : branches.find(b => b.id === branchId)?.name || branchId;
             showToast(`Switched view to ${label}`, 'info');
         }
 
         function openBranchModal(branchId = null) {
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit managing branches.", "error");
+                showToast('Your role does not permit managing branches.', 'error');
                 return;
             }
             const form = document.getElementById('branchForm');
@@ -1737,7 +2096,7 @@
         function handleBranchSubmit(e) {
             e.preventDefault();
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit saving branch records.", "error");
+                showToast('Your role does not permit saving branch records.', 'error');
                 return;
             }
             const id = document.getElementById('editingBranchId').value;
@@ -1768,11 +2127,7 @@
 
         function deleteBranch(branchId) {
             if (!hasPermission('delete_branch')) {
-                showToast("Only Admins can delete branches.", "error");
-                return;
-            }
-            if (branches.length <= 1) {
-                showToast('At least one branch must remain active.', 'error');
+                showToast('Only ADMIN users can delete branches.', 'error');
                 return;
             }
             branches = branches.filter(b => b.id !== branchId);
@@ -1785,6 +2140,11 @@
         function renderBranchesTable() {
             const tbody = document.getElementById('branchesTableBody');
             if (!tbody) return;
+
+            if (branches.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-gray-400">No branches added yet. Click "+ Add New Branch" to create a location.</td></tr>`;
+                return;
+            }
 
             tbody.innerHTML = branches.map(br => {
                 const branchExpenses = transactions
@@ -1832,8 +2192,12 @@
         }
 
         function openModal(modalId, editTxId = null) {
+            if (!getCurrentUser()) {
+                syncGateState();
+                return;
+            }
             if (modalId === 'recordModal' && !editTxId && !hasPermission('create_tx')) {
-                showToast("Your role does not permit logging transactions.", "error");
+                showToast('Your role does not permit logging transactions.', 'error');
                 return;
             }
             if (modalId === 'recordModal' && editTxId) {
@@ -1854,16 +2218,16 @@
                 const branchSelect = document.getElementById('entryBranchId');
                 if (activeBranchId !== 'ALL' && branchSelect.querySelector(`option[value="${activeBranchId}"]`)) {
                     branchSelect.value = activeBranchId;
-                } else if (branches.length > 0) {
-                    branchSelect.value = branches[0].id;
+                } else if (branchSelect.options.length > 0) {
+                    branchSelect.selectedIndex = 0;
                 }
 
                 const bankSelect = document.getElementById('entryBankAccountId');
                 const activeBanks = bankAccounts.filter(b => b.status === 'ACTIVE');
                 if (activeBanks.length > 0) {
                     bankSelect.value = activeBanks[0].id;
-                } else if (bankAccounts.length > 0) {
-                    bankSelect.value = bankAccounts[0].id;
+                } else {
+                    bankSelect.value = '';
                 }
 
                 transactionLineItems = [];
@@ -1965,9 +2329,7 @@
             if (transactionLineItems.length === 0) return;
             const sum = transactionLineItems.reduce((acc, i) => acc + (parseFloat(i.total) || 0), 0);
             const amountInput = document.getElementById('amount');
-            if (amountInput) {
-                amountInput.value = sum.toFixed(2);
-            }
+            if (amountInput) amountInput.value = sum.toFixed(2);
         }
 
         function renderTransactionLineItems() {
@@ -2023,14 +2385,17 @@
             const globalBranchSelect = document.getElementById('globalBranchSelect');
             if (globalBranchSelect) {
                 const prevVal = activeBranchId;
-                globalBranchSelect.innerHTML = '<option value="ALL">All Branches (Consolidated)</option>' +
+                globalBranchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
                     branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
-                globalBranchSelect.value = prevVal;
+                globalBranchSelect.value = globalBranchSelect.querySelector(`option[value="${prevVal}"]`) ? prevVal : 'ALL';
+                activeBranchId = globalBranchSelect.value;
             }
 
             const entryBranchSelect = document.getElementById('entryBranchId');
             if (entryBranchSelect) {
-                entryBranchSelect.innerHTML = branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+                entryBranchSelect.innerHTML = branches.length > 0
+                    ? branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('')
+                    : '<option value="UNASSIGNED">General / Unassigned</option>';
             }
 
             const prodBranchSelect = document.getElementById('prodBranchId');
@@ -2056,17 +2421,18 @@
                 const prevBank = filterBank.value || 'ALL';
                 filterBank.innerHTML = '<option value="ALL">All Bank Accounts</option>' +
                     bankAccounts.map(b => `<option value="${b.id}">${b.bankProvider} - ${b.accountName}</option>`).join('');
-                filterBank.value = prevBank;
+                filterBank.value = bankAccounts.some(b => b.id === prevBank) ? prevBank : 'ALL';
             }
 
             const entryBank = document.getElementById('entryBankAccountId');
             if (entryBank) {
                 const prevEntryBank = entryBank.value;
                 const activeBanks = bankAccounts.filter(b => b.status === 'ACTIVE' || b.id === prevEntryBank);
-                entryBank.innerHTML = activeBanks.map(b => {
-                    const st = getBankAccountStats(b);
-                    return `<option value="${b.id}">${b.bankProvider} - ${b.accountName} (${formatCurrency(st.currentBalance)})</option>`;
-                }).join('');
+                entryBank.innerHTML = '<option value="">None / Cash</option>' +
+                    activeBanks.map(b => {
+                        const st = getBankAccountStats(b);
+                        return `<option value="${b.id}">${b.bankProvider} - ${b.accountName} (${formatCurrency(st.currentBalance)})</option>`;
+                    }).join('');
                 if (prevEntryBank && activeBanks.some(b => b.id === prevEntryBank)) {
                     entryBank.value = prevEntryBank;
                 }
@@ -2098,24 +2464,30 @@
 
         function handleFormSubmit(e) {
             e.preventDefault();
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                syncGateState();
+                return;
+            }
+
             const editingId = document.getElementById('editingId').value;
             if (!editingId && !hasPermission('create_tx')) {
-                showToast("Your role does not permit logging transactions.", "error");
+                showToast('Your role does not permit logging transactions.', 'error');
                 return;
             }
 
             const branchId = document.getElementById('entryBranchId').value;
-            const bankAccountId = document.getElementById('entryBankAccountId').value;
+            const bankAccountId = document.getElementById('entryBankAccountId').value || null;
             const amount = parseFloat(document.getElementById('amount').value);
             const category = document.getElementById('category').value;
             const supplierId = document.getElementById('entrySupplierId').value;
-            const bankObj = bankAccounts.find(b => b.id === bankAccountId);
+            const bankObj = bankAccountId ? bankAccounts.find(b => b.id === bankAccountId) : null;
             const paymentMethod = bankObj ? bankObj.bankProvider : 'Cash';
             const date = document.getElementById('date').value;
             const notes = document.getElementById('notes').value.trim();
 
             if (!amount || amount <= 0 || !date || !branchId) {
-                showToast("Please fill all required fields with valid values.", "error");
+                showToast('Please enter a valid amount, date, and branch.', 'error');
                 return;
             }
 
@@ -2127,14 +2499,14 @@
                 total: parseFloat(i.total) || 0
             }));
 
-            const currentUser = getCurrentUser();
+            const auditStamp = `${currentUser.name} (${currentUser.role})`;
 
             if (editingId) {
                 const index = transactions.findIndex(t => t.id === editingId);
                 if (index !== -1) {
                     const existingTx = transactions[index];
                     if (currentUser.role === 'STAFF' && existingTx.createdById !== currentUser.id) {
-                        showToast("Staff can only edit entries they created.", "error");
+                        showToast('STAFF users can only edit entries they created.', 'error');
                         return;
                     }
                     transactions[index] = {
@@ -2151,9 +2523,11 @@
                         notes,
                         updatedById: currentUser.id,
                         updatedByName: currentUser.name,
-                        updatedByRole: currentUser.role
+                        updatedByRole: currentUser.role,
+                        updatedBy: auditStamp,
+                        updatedAt: new Date().toISOString()
                     };
-                    showToast("Record updated successfully!", "success");
+                    showToast('Transaction updated successfully.', 'success');
                 }
             } else {
                 transactions.unshift({
@@ -2171,9 +2545,14 @@
                     createdById: currentUser.id,
                     createdByName: currentUser.name,
                     createdByRole: currentUser.role,
+                    createdBy: auditStamp,
+                    updatedById: null,
+                    updatedByName: null,
+                    updatedByRole: null,
+                    updatedBy: null,
                     createdAt: new Date().toISOString()
                 });
-                showToast(`${currentFormType === 'INCOME' ? 'Income' : 'Expense'} recorded!`, "success");
+                showToast(`${currentFormType === 'INCOME' ? 'Income' : 'Expense'} entry recorded.`, 'success');
             }
 
             saveData();
@@ -2186,8 +2565,12 @@
             if (!tx) return;
 
             const currentUser = getCurrentUser();
+            if (!currentUser) {
+                syncGateState();
+                return;
+            }
             if (currentUser.role === 'STAFF' && tx.createdById !== currentUser.id) {
-                showToast("Staff can only edit entries they created.", "error");
+                showToast('STAFF users can only edit entries they created.', 'error');
                 return;
             }
 
@@ -2203,11 +2586,10 @@
             }
 
             const entryBankEl = document.getElementById('entryBankAccountId');
-            if (tx.bankAccountId && !entryBankEl.querySelector(`option[value="${tx.bankAccountId}"]`)) {
-                const matchedByName = bankAccounts.find(b => b.bankProvider === tx.paymentMethod);
-                if (matchedByName) entryBankEl.value = matchedByName.id;
-            } else if (tx.bankAccountId) {
+            if (tx.bankAccountId && entryBankEl.querySelector(`option[value="${tx.bankAccountId}"]`)) {
                 entryBankEl.value = tx.bankAccountId;
+            } else {
+                entryBankEl.value = '';
             }
 
             document.getElementById('amount').value = tx.amount;
@@ -2237,36 +2619,43 @@
 
         function deleteTransaction(id) {
             if (!hasPermission('delete_tx')) {
-                showToast("Your role does not permit deleting transaction records.", "error");
+                showToast('Your role does not permit deleting transaction records.', 'error');
                 return;
             }
             transactions = transactions.filter(t => t.id !== id);
             saveData();
             updateUI();
-            showToast("Transaction deleted.", "info");
+            showToast('Transaction deleted.', 'info');
         }
 
         function confirmClearAll() {
             if (!hasPermission('clear_all')) {
-                showToast("Only Admins can wipe system data.", "error");
+                showToast('Only ADMIN users can clear all system data.', 'error');
                 return;
             }
             transactions = [];
+            bankAccounts = [];
+            branches = [];
+            suppliers = [];
+            products = [];
+            monthlyCap = 0;
+            const capInput = document.getElementById('monthlyCapInput');
+            if (capInput) capInput.value = 0;
             saveData();
             updateUI();
-            showToast("All transactions cleared.", "info");
+            showToast('All operational records cleared.', 'info');
         }
 
         function updateBudgetCap(val) {
             if (!hasPermission('edit_budget')) {
-                showToast("Only Admins and Managers can change the budget cap.", "error");
+                showToast('Only ADMIN and MANAGER users can update the monthly budget cap.', 'error');
                 document.getElementById('monthlyCapInput').value = monthlyCap;
                 return;
             }
             monthlyCap = Math.max(0, parseFloat(val) || 0);
             saveData();
             updateBudgetProgress(getActiveTransactions());
-            showToast(`Monthly budget cap updated to ${formatCurrency(monthlyCap)}`, "info");
+            showToast(`Monthly budget cap set to ${formatCurrency(monthlyCap)}`, 'info');
         }
 
         function getActiveTransactions() {
@@ -2297,11 +2686,12 @@
                 const matchSearch = !searchQuery ||
                     (tx.notes && tx.notes.toLowerCase().includes(searchQuery)) ||
                     tx.category.toLowerCase().includes(searchQuery) ||
-                    tx.paymentMethod.toLowerCase().includes(searchQuery) ||
+                    (tx.paymentMethod && tx.paymentMethod.toLowerCase().includes(searchQuery)) ||
                     bankLabel.includes(searchQuery) ||
                     supplierName.includes(searchQuery) ||
                     itemsText.includes(searchQuery) ||
-                    (tx.createdByName && tx.createdByName.toLowerCase().includes(searchQuery));
+                    (tx.createdBy && tx.createdBy.toLowerCase().includes(searchQuery)) ||
+                    (tx.updatedBy && tx.updatedBy.toLowerCase().includes(searchQuery));
 
                 let matchDate = true;
                 if (startDate && tx.date < startDate) matchDate = false;
@@ -2321,11 +2711,11 @@
             document.getElementById('filterStartDate').value = '';
             document.getElementById('filterEndDate').value = '';
             applyFilters();
-            showToast("Filters reset", "info");
+            showToast('Filters reset', 'info');
         }
 
         function updateUI() {
-            updateUserHeaderBadge();
+            updateHeaderSessionBadge();
             populateDropdowns();
             const activeTx = getActiveTransactions();
             calculateStats(activeTx);
@@ -2337,6 +2727,7 @@
             renderProductsTable();
             renderSuppliersTable();
             renderCategoriesView();
+            renderUsersManagementTab();
         }
 
         function calculateStats(branchTx) {
@@ -2367,7 +2758,6 @@
                 savingsRateEl.className = "text-xs font-medium mt-1 text-gray-500";
             }
 
-            // Liquidity across bank accounts in active branch scope
             const visibleAccounts = bankAccounts.filter(acc =>
                 activeBranchId === 'ALL' || acc.branchId === 'ALL' || acc.branchId === activeBranchId
             );
@@ -2463,7 +2853,9 @@
                 const sign = isIncome ? '+' : '-';
 
                 const brObj = branches.find(b => b.id === tx.branchId);
-                const brCode = brObj ? `<span class="px-1.5 py-0.5 rounded bg-brand-100 text-brand-800 text-[10px] font-bold">${brObj.code}</span>` : '<span class="text-xs text-gray-400">-</span>';
+                const brCode = brObj
+                    ? `<span class="px-1.5 py-0.5 rounded bg-brand-100 text-brand-800 text-[10px] font-bold">${brObj.code}</span>`
+                    : `<span class="text-xs text-gray-400">${tx.branchId || '-'}</span>`;
 
                 const color = categoryColors[tx.category] || '#B6B644';
                 const catBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-white shadow-sm" style="background-color: ${color};">${tx.category}</span>`;
@@ -2489,6 +2881,8 @@
                 }
 
                 const accountDisplay = getBankAccountLabel(tx.bankAccountId, tx.paymentMethod);
+                const createdLabel = tx.createdBy || tx.createdByName || 'System';
+                const updatedLabel = tx.updatedBy ? `<div class="text-[10px] text-mango-600 mt-0.5">Ed: ${tx.updatedBy}</div>` : '';
 
                 tr.innerHTML = `
                     <td class="py-3.5 px-4 text-xs font-medium text-gray-700 whitespace-nowrap">${formatDate(tx.date)}</td>
@@ -2507,8 +2901,8 @@
                         </span>
                     </td>
                     <td class="py-3.5 px-4 text-xs text-gray-600 whitespace-nowrap">
-                        <div class="font-semibold text-gray-800">${tx.createdByName || 'System'}</div>
-                        ${tx.createdByRole ? `<div class="text-[10px] text-gray-400 uppercase">${tx.createdByRole}</div>` : ''}
+                        <div class="font-semibold text-gray-800">${createdLabel}</div>
+                        ${updatedLabel}
                     </td>
                     <td class="py-3.5 px-4 text-sm font-extrabold text-right whitespace-nowrap ${amountClass}">${sign}${formatCurrency(tx.amount)}</td>
                     <td class="py-3.5 px-4 text-center whitespace-nowrap action-column">
@@ -2586,6 +2980,8 @@
         }
 
         function updateCharts(branchTx) {
+            if (!categoryChart || !branchComparisonChart) return;
+
             const expenseTx = branchTx.filter(t => t.type === 'EXPENSE');
             const noCatOverlay = document.getElementById('noCatChartData');
 
@@ -2621,7 +3017,7 @@
                 noBranchOverlay.classList.remove('hidden');
             } else {
                 noBranchOverlay.classList.add('hidden');
-                const labels = targetBranches.map(b => `${b.code}`);
+                const labels = targetBranches.map(b => b.code);
                 const incomeData = targetBranches.map(b =>
                     transactions.filter(t => t.branchId === b.id && t.type === 'INCOME')
                         .reduce((s, t) => s + (parseFloat(t.amount) || 0), 0)
@@ -2641,7 +3037,7 @@
         // Products, Suppliers & Categories Subsystems
         function openProductModal(id = null) {
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit managing products.", "error");
+                showToast('Your role does not permit managing products.', 'error');
                 return;
             }
             const form = document.getElementById('productForm');
@@ -2669,7 +3065,7 @@
         function handleProductSubmit(e) {
             e.preventDefault();
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit saving products.", "error");
+                showToast('Your role does not permit saving products.', 'error');
                 return;
             }
             const id = document.getElementById('editingProductId').value;
@@ -2687,11 +3083,11 @@
                 const idx = products.findIndex(x => x.id === id);
                 if (idx !== -1) {
                     products[idx] = { ...products[idx], branchId, sku, name, unit, category, price, supplierId: supplierId || null };
-                    showToast("Product updated.", "success");
+                    showToast('Product updated.', 'success');
                 }
             } else {
                 products.push({ id: 'prod_' + Date.now(), branchId, sku, name, unit, category, price, supplierId: supplierId || null });
-                showToast("Product added to catalog.", "success");
+                showToast('Product added to catalog.', 'success');
             }
             saveData();
             closeModal('productModal');
@@ -2700,13 +3096,13 @@
 
         function deleteProduct(id) {
             if (!hasPermission('delete_tx')) {
-                showToast("Your role does not permit deleting products.", "error");
+                showToast('Your role does not permit deleting products.', 'error');
                 return;
             }
             products = products.filter(p => p.id !== id);
             saveData();
             updateUI();
-            showToast("Product deleted.", "info");
+            showToast('Product deleted.', 'info');
         }
 
         function renderProductsTable() {
@@ -2743,7 +3139,7 @@
 
         function openSupplierModal(id = null) {
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit managing suppliers.", "error");
+                showToast('Your role does not permit managing suppliers.', 'error');
                 return;
             }
             const form = document.getElementById('supplierForm');
@@ -2768,7 +3164,7 @@
         function handleSupplierSubmit(e) {
             e.preventDefault();
             if (!hasPermission('edit_own_tx')) {
-                showToast("Your role does not permit saving suppliers.", "error");
+                showToast('Your role does not permit saving suppliers.', 'error');
                 return;
             }
             const id = document.getElementById('editingSupplierId').value;
@@ -2784,11 +3180,11 @@
                 const idx = suppliers.findIndex(x => x.id === id);
                 if (idx !== -1) {
                     suppliers[idx] = { ...suppliers[idx], name, contact, terms, phone, email };
-                    showToast("Supplier updated.", "success");
+                    showToast('Supplier updated.', 'success');
                 }
             } else {
                 suppliers.push({ id: 'supp_' + Date.now(), name, contact, terms, phone, email });
-                showToast("Supplier added.", "success");
+                showToast('Supplier added.', 'success');
             }
             saveData();
             closeModal('supplierModal');
@@ -2797,13 +3193,13 @@
 
         function deleteSupplier(id) {
             if (!hasPermission('delete_tx')) {
-                showToast("Your role does not permit deleting suppliers.", "error");
+                showToast('Your role does not permit deleting suppliers.', 'error');
                 return;
             }
             suppliers = suppliers.filter(s => s.id !== id);
             saveData();
             updateUI();
-            showToast("Supplier deleted.", "info");
+            showToast('Supplier deleted.', 'info');
         }
 
         function renderSuppliersTable() {
@@ -2838,7 +3234,7 @@
 
         function openCategoryModal() {
             if (!hasPermission('edit_budget')) {
-                showToast("Only Admins and Managers can manage categories.", "error");
+                showToast('Only ADMIN and MANAGER users can manage categories.', 'error');
                 return;
             }
             document.getElementById('categoryForm').reset();
@@ -2848,7 +3244,7 @@
         function handleCategorySubmit(e) {
             e.preventDefault();
             if (!hasPermission('edit_budget')) {
-                showToast("Only Admins and Managers can add categories.", "error");
+                showToast('Only ADMIN and MANAGER users can add categories.', 'error');
                 return;
             }
             const type = document.getElementById('catType').value;
@@ -2867,12 +3263,12 @@
             saveData();
             closeModal('categoryModal');
             updateUI();
-            showToast(`Category "${name}" added.`, "success");
+            showToast(`Category "${name}" added.`, 'success');
         }
 
         function deleteCategory(type, name) {
             if (!hasPermission('edit_budget')) {
-                showToast("Only Admins and Managers can delete categories.", "error");
+                showToast('Only ADMIN and MANAGER users can delete categories.', 'error');
                 return;
             }
             if (type === 'INCOME') {
@@ -2882,7 +3278,7 @@
             }
             saveData();
             updateUI();
-            showToast(`Category "${name}" removed.`, "info");
+            showToast(`Category "${name}" removed.`, 'info');
         }
 
         function renderCategoriesView() {
@@ -2912,14 +3308,22 @@
 
         // Export & Print Options
         function triggerPrint(mode = 'dashboard') {
+            if (!getCurrentUser()) {
+                syncGateState();
+                return;
+            }
+            const user = getCurrentUser();
             document.getElementById('printReportDate').textContent = `Generated on: ${new Date().toLocaleString()}`;
-            const brName = activeBranchId === 'ALL' ? 'All Branches (Consolidated)' : branches.find(b => b.id === activeBranchId)?.name || activeBranchId;
+            const brName = activeBranchId === 'ALL' ? 'All Branches' : branches.find(b => b.id === activeBranchId)?.name || activeBranchId;
             document.getElementById('printReportBranch').textContent = `Active Branch Filter: ${brName}`;
 
             const bankFilterVal = document.getElementById('filterBankAccount') ? document.getElementById('filterBankAccount').value : 'ALL';
             const bankFilterLabel = bankFilterVal === 'ALL' ? 'All Bank Accounts' : getBankAccountLabel(bankFilterVal);
             const printBankEl = document.getElementById('printReportAccount');
             if (printBankEl) printBankEl.textContent = `Bank Account Filter: ${bankFilterLabel}`;
+
+            const printUserEl = document.getElementById('printReportUser');
+            if (printUserEl) printUserEl.textContent = `Prepared by: ${user.name} (${user.role})`;
 
             if (mode === 'products') switchTab('products');
             else if (mode === 'suppliers') switchTab('suppliers');
@@ -2932,12 +3336,16 @@
         }
 
         function exportToCSV() {
+            if (!getCurrentUser()) {
+                syncGateState();
+                return;
+            }
             if (filteredTransactions.length === 0) {
-                showToast("No records available to export.", "error");
+                showToast('No records available to export.', 'error');
                 return;
             }
 
-            const headers = ['Date', 'Branch', 'Type', 'Category', 'Bank / Payment Account', 'Supplier', 'Line Items', 'Amount (PHP)', 'Logged By', 'Role', 'Notes'];
+            const headers = ['Date', 'Branch', 'Type', 'Category', 'Bank / Payment Account', 'Supplier', 'Line Items', 'Amount (PHP)', 'Created By', 'Updated By', 'Notes'];
             const rows = filteredTransactions.map(tx => {
                 const br = branches.find(b => b.id === tx.branchId);
                 const sup = suppliers.find(s => s.id === tx.supplierId);
@@ -2947,15 +3355,15 @@
                     : '';
                 return [
                     tx.date,
-                    br ? `${br.code} - ${br.name}` : '-',
+                    br ? `${br.code} - ${br.name}` : (tx.branchId || '-'),
                     tx.type,
                     `"${tx.category.replace(/"/g, '""')}"`,
                     `"${bankAccName.replace(/"/g, '""')}"`,
                     `"${sup ? sup.name.replace(/"/g, '""') : ''}"`,
                     `"${itemsStr.replace(/"/g, '""')}"`,
                     (parseFloat(tx.amount) || 0).toFixed(2),
-                    `"${(tx.createdByName || '').replace(/"/g, '""')}"`,
-                    tx.createdByRole || '',
+                    `"${(tx.createdBy || tx.createdByName || '').replace(/"/g, '""')}"`,
+                    `"${(tx.updatedBy || '').replace(/"/g, '""')}"`,
                     `"${(tx.notes || '').replace(/"/g, '""')}"`
                 ].join(',');
             });
@@ -2969,7 +3377,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast(`Exported ${filteredTransactions.length} records to CSV.`, "success");
+            showToast(`Exported ${filteredTransactions.length} records to CSV.`, 'success');
         }
 
         // Formatting & Toast Utilities
