@@ -10,8 +10,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Chart.js for visual analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -56,7 +54,7 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        sans: ['Calibri', 'Candara', 'Segoe UI', 'Arial', 'sans-serif'],
                     }
                 }
             }
@@ -65,7 +63,7 @@
     <style>
         body {
             background-color: #FAF6E6;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Calibri', 'Candara', 'Segoe UI', 'Arial', sans-serif;
             color: #383818;
         }
         ::-webkit-scrollbar {
@@ -108,11 +106,8 @@
             .border, .border-cream-300, .border-cream-200 {
                 border-color: #cccccc !important;
             }
-            .bg-white, .bg-cream-100 {
+            .bg-white, .bg-cream-100, .bg-cream-50 {
                 background: transparent !important;
-            }
-            .page-break {
-                page-break-before: always;
             }
         }
         .print-only {
@@ -129,6 +124,7 @@
                 <h1 class="text-2xl font-bold text-gray-900">Jungle Base Leisure Hub Inc Tracker</h1>
                 <p class="text-xs text-gray-600" id="printReportDate">Generated on: </p>
                 <p class="text-xs font-semibold text-brand-700 mt-1" id="printReportBranch">Active Filter: All Branches</p>
+                <p class="text-xs text-gray-600 mt-0.5" id="printReportAccount">Bank Account Filter: All Accounts</p>
             </div>
             <div class="text-right text-xs text-gray-600">
                 <p class="font-bold">Jungle Base Leisure Hub Inc</p>
@@ -141,18 +137,18 @@
     <header class="glass-header text-white shadow-lg sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="h-16 flex items-center justify-between gap-2">
-                <div class="flex items-center space-x-3">
-                    <div class="bg-white/20 p-2.5 rounded-xl border border-white/30">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <div class="bg-white/20 p-2.5 rounded-xl border border-white/30 shrink-0">
                         <i class="fa-solid fa-tree text-xl text-banana-400"></i>
                     </div>
-                    <div>
-                        <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-wide text-white">Jungle Base Leisure Hub Inc</h1>
-                        <p class="text-xs text-brand-50 font-light hidden sm:block">Multi-Branch Operations & Tracker</p>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-wide text-white truncate">Jungle Base Leisure Hub Inc Tracker</h1>
+                        <p class="text-xs text-brand-50 font-light hidden sm:block truncate">Multi-Branch, Multi-Bank & Operations Tracker</p>
                     </div>
                 </div>
 
                 <!-- Global Branch Switcher -->
-                <div class="flex items-center space-x-2 bg-white/20 px-3 py-1.5 rounded-xl border border-white/30">
+                <div class="flex items-center space-x-2 bg-white/20 px-3 py-1.5 rounded-xl border border-white/30 shrink-0">
                     <i class="fa-solid fa-code-branch text-banana-400 text-xs"></i>
                     <label for="globalBranchSelect" class="text-xs font-semibold text-white hidden md:inline">Branch:</label>
                     <select id="globalBranchSelect" onchange="onGlobalBranchChange(this.value)" class="bg-brand-800 text-white text-xs font-bold py-1 px-2.5 rounded-lg focus:outline-none border border-white/30 cursor-pointer">
@@ -161,12 +157,16 @@
                 </div>
 
                 <!-- Action Toolbar -->
-                <div class="flex items-center space-x-2 sm:space-x-3">
+                <div class="flex items-center space-x-2 shrink-0">
                     <!-- Active User Switcher / Profile Badge -->
-                    <button onclick="openUserModal()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-2 border border-white/30" title="Switch User or Manage Team">
+                    <button onclick="openUserModal('login')" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center space-x-2 border border-white/30" title="Log In, Sign Up, or Switch User">
                         <i class="fa-solid fa-user-shield text-banana-400"></i>
-                        <span id="activeUserBadge" class="max-w-[110px] sm:max-w-[160px] truncate">Admin User</span>
-                        <span id="activeUserRoleBadge" class="hidden md:inline-block px-1.5 py-0.5 rounded bg-brand-800 text-[10px] uppercase tracking-wider text-banana-300">ADMIN</span>
+                        <span id="activeUserBadge" class="max-w-[90px] sm:max-w-[140px] truncate">Admin User</span>
+                        <span id="activeUserRoleBadge" class="hidden lg:inline-block px-1.5 py-0.5 rounded bg-brand-800 text-[10px] uppercase tracking-wider text-banana-300">ADMIN</span>
+                    </button>
+
+                    <button onclick="logoutCurrentUser()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-2 rounded-xl text-xs font-medium transition-colors flex items-center space-x-1 border border-white/30" title="Log Out / Switch Account">
+                        <i class="fa-solid fa-right-from-bracket text-banana-400"></i>
                     </button>
 
                     <button onclick="openModal('recordModal')" class="bg-mango-500 hover:bg-mango-600 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm flex items-center space-x-1.5">
@@ -187,6 +187,10 @@
                 <button id="tabBtn-dashboard" onclick="switchTab('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 bg-white/30 text-white whitespace-nowrap">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Transactions & Dashboard</span>
+                </button>
+                <button id="tabBtn-banks" onclick="switchTab('banks')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
+                    <i class="fa-solid fa-landmark"></i>
+                    <span>Bank Accounts</span>
                 </button>
                 <button id="tabBtn-branches" onclick="switchTab('branches')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap">
                     <i class="fa-solid fa-building-user"></i>
@@ -214,7 +218,7 @@
         <!-- ================= TAB 1: DASHBOARD & TRANSACTIONS ================= -->
         <div id="tabContent-dashboard" class="tab-content space-y-8">
             <!-- Key Stats -->
-            <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Total Income</p>
@@ -229,10 +233,10 @@
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Total Expenses</p>
-                        <h2 id="totalExpenses" class="text-2xl sm:text-3xl font-extrabold text-rose-600">₱0.00</h2>
+                        <h2 id="totalExpenses" class="text-2xl sm:text-3xl font-extrabold text-guava-600">₱0.00</h2>
                         <p class="text-xs text-gray-400 mt-1" id="expenseCount">0 expense records</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-inner">
+                    <div class="w-12 h-12 rounded-xl bg-guava-400/20 text-guava-600 flex items-center justify-center text-xl shadow-inner">
                         <i class="fa-solid fa-arrow-trend-down"></i>
                     </div>
                 </div>
@@ -245,6 +249,17 @@
                     </div>
                     <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl shadow-inner">
                         <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-cream-300 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">Bank & Cash Liquidity</p>
+                        <h2 id="totalBankLiquidity" class="text-2xl sm:text-3xl font-extrabold text-mango-600">₱0.00</h2>
+                        <p class="text-xs text-gray-400 mt-1" id="bankLiquiditySubtitle">0 active accounts</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-banana-300/40 text-mango-600 flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-landmark"></i>
                     </div>
                 </div>
             </section>
@@ -328,10 +343,14 @@
                             <i class="fa-solid fa-receipt text-brand-600"></i>
                             Transaction Records
                         </h2>
-                        <p class="text-xs text-gray-500">Filter, search, and manage financial records</p>
+                        <p class="text-xs text-gray-500">Filter by bank account, type, category, search term, or date</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
+                        <select id="filterBankAccount" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <!-- Dynamic bank account filter options -->
+                        </select>
+
                         <select id="filterType" onchange="applyFilters()" class="px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
                             <option value="ALL">All Types</option>
                             <option value="EXPENSE">Expenses Only</option>
@@ -344,7 +363,7 @@
 
                         <div class="relative">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
-                            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search notes/payee..." class="pl-8 pr-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search notes/payee/bank..." class="pl-8 pr-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
 
                         <button onclick="resetFilters()" class="px-3 py-2 text-xs font-medium text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl transition-colors">
@@ -375,7 +394,7 @@
                                 <th class="py-3 px-4 font-semibold">Type</th>
                                 <th class="py-3 px-4 font-semibold">Category</th>
                                 <th class="py-3 px-4 font-semibold">Itemized Line Details / Supplier</th>
-                                <th class="py-3 px-4 font-semibold">Method</th>
+                                <th class="py-3 px-4 font-semibold">Bank / Payment Account</th>
                                 <th class="py-3 px-4 font-semibold">Logged By</th>
                                 <th class="py-3 px-4 font-semibold text-right">Amount (₱)</th>
                                 <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
@@ -393,12 +412,12 @@
                         <i class="fa-solid fa-receipt text-2xl"></i>
                     </div>
                     <h3 class="text-sm font-bold text-gray-700">No transactions found</h3>
-                    <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1">There are no records matching your selected branch or filter criteria.</p>
+                    <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1">There are no records matching your selected branch, bank account, or filter criteria.</p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 pt-2 gap-2 no-print">
                     <span id="filteredCount">Showing 0 entries</span>
-                    <button onclick="confirmClearAll()" class="text-rose-600 hover:text-rose-800 font-semibold transition-colors flex items-center space-x-1">
+                    <button onclick="confirmClearAll()" class="text-guava-600 hover:text-guava-700 font-semibold transition-colors flex items-center space-x-1">
                         <i class="fa-regular fa-trash-can"></i>
                         <span>Clear All System Data</span>
                     </button>
@@ -406,7 +425,58 @@
             </section>
         </div>
 
-        <!-- ================= TAB 2: BRANCH MANAGEMENT ================= -->
+        <!-- ================= TAB 2: BANK & PAYMENT ACCOUNTS ================= -->
+        <div id="tabContent-banks" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-brand-700 flex items-center gap-2">
+                            <i class="fa-solid fa-landmark text-brand-600"></i>
+                            Bank & Payment Accounts
+                        </h2>
+                        <p class="text-xs text-gray-500">Manage BDO, BPI, GCash, Maya, InstaPay, Cash, and custom accounts with live balances (Opening + Income − Expense)</p>
+                    </div>
+                    <div class="flex items-center space-x-2 no-print">
+                        <button onclick="triggerPrint('banks')" class="bg-white/90 text-gray-700 border border-gray-300 hover:bg-cream-100 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1">
+                            <i class="fa-solid fa-print text-brand-600"></i>
+                            <span>Print Accounts</span>
+                        </button>
+                        <button onclick="openBankAccountModal()" class="bg-mango-500 hover:bg-mango-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Bank Account</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards for Bank Accounts -->
+                <div id="bankSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Dynamic Bank Summary Cards -->
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-cream-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-brand-700 text-white text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4 font-semibold">Account / Provider</th>
+                                <th class="py-3 px-4 font-semibold">Type & Number</th>
+                                <th class="py-3 px-4 font-semibold">Branch</th>
+                                <th class="py-3 px-4 font-semibold">Status</th>
+                                <th class="py-3 px-4 font-semibold text-right">Opening (₱)</th>
+                                <th class="py-3 px-4 font-semibold text-right">Inflows (₱)</th>
+                                <th class="py-3 px-4 font-semibold text-right">Outflows (₱)</th>
+                                <th class="py-3 px-4 font-semibold text-right">Current Balance (₱)</th>
+                                <th class="py-3 px-4 font-semibold text-center action-column">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bankAccountsTableBody" class="divide-y divide-cream-200 text-sm bg-white">
+                            <!-- Dynamic Bank Accounts -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: BRANCH MANAGEMENT ================= -->
         <div id="tabContent-branches" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
@@ -415,7 +485,7 @@
                             <i class="fa-solid fa-building-user text-brand-600"></i>
                             Branch Network Directory
                         </h2>
-                        <p class="text-xs text-gray-500">Configure business locations, warehouses, retail stores, and contact details</p>
+                        <p class="text-xs text-gray-500">Configure business locations, resorts, activity zones, and contact details</p>
                     </div>
                     <button onclick="openBranchModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center space-x-1.5 no-print">
                         <i class="fa-solid fa-plus"></i>
@@ -444,7 +514,7 @@
             </div>
         </div>
 
-        <!-- ================= TAB 3: PRODUCTS & CATALOG ================= -->
+        <!-- ================= TAB 4: PRODUCTS & CATALOG ================= -->
         <div id="tabContent-products" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
@@ -488,7 +558,7 @@
             </div>
         </div>
 
-        <!-- ================= TAB 4: SUPPLIER DIRECTORY ================= -->
+        <!-- ================= TAB 5: SUPPLIER DIRECTORY ================= -->
         <div id="tabContent-suppliers" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-200 pb-4">
@@ -531,7 +601,7 @@
             </div>
         </div>
 
-        <!-- ================= TAB 5: CATEGORY SETTINGS ================= -->
+        <!-- ================= TAB 6: CATEGORY SETTINGS ================= -->
         <div id="tabContent-categories" class="tab-content hidden space-y-6">
             <div class="bg-white rounded-2xl shadow-sm border border-cream-300 p-6 space-y-6">
                 <div class="flex justify-between items-center border-b border-cream-200 pb-4">
@@ -557,6 +627,82 @@
     </main>
 
     <!-- ================= MODALS SECTION ================= -->
+
+    <!-- Bank Account Modal -->
+    <div id="bankAccountModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
+                <h3 id="bankModalTitle" class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-landmark"></i>
+                    <span>Add Bank / Payment Account</span>
+                </h3>
+                <button onclick="closeModal('bankAccountModal')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="bankAccountForm" onsubmit="handleBankAccountSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editingBankId" value="">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Bank / Provider *</label>
+                        <input type="text" id="bankProvider" required list="bankProviderSuggestions" placeholder="BDO, BPI, GCash, Maya..." class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
+                        <datalist id="bankProviderSuggestions">
+                            <option value="BDO">
+                            <option value="BPI">
+                            <option value="Metrobank">
+                            <option value="UnionBank">
+                            <option value="LandBank">
+                            <option value="GCash">
+                            <option value="Maya">
+                            <option value="InstaPay">
+                            <option value="Cash Drawer">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account Type *</label>
+                        <select id="bankType" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium">
+                            <option value="Checking">Checking</option>
+                            <option value="Savings">Savings</option>
+                            <option value="E-Wallet">E-Wallet</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Transfer Channel">Transfer Channel</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account Name / Label *</label>
+                    <input type="text" id="bankAccountName" required placeholder="e.g. Jungle Base Operating - BDO" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Account # / Last 4 Digits</label>
+                        <input type="text" id="bankAccountNumber" placeholder="•••• 4821 or 0917..." class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Assigned Branch *</label>
+                        <select id="bankBranchId" required class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-medium">
+                            <option value="ALL">All Branches</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Opening Balance (₱) *</label>
+                        <input type="number" step="0.01" id="bankOpeningBalance" required value="0.00" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Status</label>
+                        <select id="bankStatus" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('bankAccountModal')" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Branch Modal -->
     <div id="branchModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
@@ -584,11 +730,11 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Branch Name *</label>
-                    <input type="text" id="branchName" required placeholder="Main Hub - Makati" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    <input type="text" id="branchName" required placeholder="Main Hub" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Address / Location</label>
-                    <input type="text" id="branchAddress" placeholder="Ayala Ave, Makati City" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    <input type="text" id="branchAddress" placeholder="Resort & Leisure Hub Address" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -624,7 +770,7 @@
                 </button>
             </div>
 
-            <form id="recordForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4">
+            <form id="recordForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
                 <input type="hidden" id="editingId" value="">
 
                 <div>
@@ -637,7 +783,7 @@
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1.5">Entry Type *</label>
                     <div class="grid grid-cols-2 gap-2 p-1 bg-cream-100 rounded-xl border border-cream-300">
                         <button type="button" id="typeExpenseBtn" onclick="setFormType('EXPENSE')"
-                            class="py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-rose-600 text-white shadow">
+                            class="py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-guava-600 text-white shadow">
                             <i class="fa-solid fa-arrow-trend-down"></i>
                             <span>Expense</span>
                         </button>
@@ -655,13 +801,13 @@
                         <label class="text-xs font-bold text-brand-700 uppercase flex items-center gap-1.5">
                             <i class="fa-solid fa-list-check"></i> Itemized Line Details
                         </label>
-                        <button type="button" onclick="addTransactionLineItem()" class="text-xs font-bold text-brand-600 hover:text-brand-800 bg-white border border-brand-200 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1">
+                        <button type="button" onclick="addTransactionLineItem()" class="text-xs font-bold text-brand-700 hover:text-brand-800 bg-white border border-brand-200 px-2.5 py-1 rounded-lg transition-colors flex items-center space-x-1">
                             <i class="fa-solid fa-plus text-[10px]"></i>
                             <span>Add Item Line</span>
                         </button>
                     </div>
                     
-                    <div class="overflow-x-auto max-h-52 overflow-y-auto pr-1">
+                    <div class="overflow-x-auto max-h-48 overflow-y-auto pr-1">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr class="text-[11px] uppercase text-gray-500 border-b border-cream-300">
@@ -705,15 +851,11 @@
                     </div>
                 </div>
 
+                <!-- Bank / Payment Account & Date -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Payment Method *</label>
-                        <select id="paymentMethod" required class="block w-full px-3 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs font-medium">
-                            <option value="GCash">GCash</option>
-                            <option value="Maya">Maya</option>
-                            <option value="Bank Transfer">Bank Transfer</option>
-                            <option value="Cash">Cash</option>
-                            <option value="Card">Card</option>
+                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Bank / Payment Account *</label>
+                        <select id="entryBankAccountId" required class="block w-full px-3 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs font-bold">
                         </select>
                     </div>
                     <div>
@@ -724,7 +866,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Notes / Payee Details</label>
-                    <textarea id="notes" rows="2" placeholder="Payee name, invoice details..." class="block w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs resize-none"></textarea>
+                    <textarea id="notes" rows="2" placeholder="Payee name, invoice or reference details..." class="block w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs resize-none"></textarea>
                 </div>
 
                 <div class="pt-2 flex justify-end space-x-3">
@@ -797,12 +939,12 @@
                 <input type="hidden" id="editingSupplierId" value="">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Supplier / Company Name *</label>
-                    <input type="text" id="suppName" required placeholder="Acme Logistics Inc." class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                    <input type="text" id="suppName" required placeholder="Supplier Name" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Contact Person</label>
-                        <input type="text" id="suppContact" placeholder="Jane Doe" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
+                        <input type="text" id="suppContact" placeholder="Contact Name" class="w-full px-3 py-2 bg-cream-100 border border-gray-300 rounded-xl text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Payment Terms</label>
@@ -853,7 +995,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Badge Color *</label>
-                    <input type="color" id="catColor" value="#3D7A35" class="w-full h-9 p-1 bg-cream-100 border border-gray-300 rounded-xl cursor-pointer">
+                    <input type="color" id="catColor" value="#B6B644" class="w-full h-9 p-1 bg-cream-100 border border-gray-300 rounded-xl cursor-pointer">
                 </div>
                 <div class="pt-2 flex justify-end space-x-3">
                     <button type="button" onclick="closeModal('categoryModal')" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl">Cancel</button>
@@ -875,60 +1017,106 @@
             <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
                 <h3 class="font-bold text-base flex items-center gap-2">
                     <i class="fa-solid fa-users-gear"></i>
-                    <span>Team Profiles, Login & Permissions</span>
+                    <span>Account Access: Log In, Sign Up & Team Roles</span>
                 </h3>
                 <button onclick="closeModal('userModal')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div class="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
-                <!-- Quick Profile Switcher / Login -->
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">1. Switch Active Team Member (Login)</h4>
-                        <span class="text-[11px] text-gray-500">All new entries record the active user</span>
-                    </div>
-                    <div id="userProfilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Dynamic User Cards -->
+                <!-- Auth Mode Switcher: Log In vs Sign Up -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-cream-100 rounded-xl border border-cream-300">
+                    <button type="button" id="authTabLoginBtn" onclick="setAuthModalMode('login')" class="py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-brand-600 text-white shadow">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Log In & Profiles</span>
+                    </button>
+                    <button type="button" id="authTabSignupBtn" onclick="setAuthModalMode('signup')" class="py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Sign Up New Account</span>
+                    </button>
+                </div>
+
+                <!-- LOG IN & QUICK PROFILES SECTION -->
+                <div id="authLoginSection" class="space-y-4">
+                    <form id="loginCredentialForm" onsubmit="handleCredentialLogin(event)" class="p-4 bg-cream-50 rounded-xl border border-cream-300 space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">Log In with Email / Username & PIN</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Email or Username *</label>
+                                <input type="text" id="loginIdentifier" required placeholder="admin@junglebase.ph" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Password / PIN *</label>
+                                <input type="password" id="loginPin" required placeholder="••••" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full px-4 py-2 text-xs font-bold text-white bg-mango-500 hover:bg-mango-600 rounded-xl shadow-sm transition-colors">
+                                    Log In
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Quick Profile Switcher / Login -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">Quick Switch Registered Team Member</h4>
+                            <span class="text-[11px] text-gray-500">All new entries record the active user</span>
+                        </div>
+                        <div id="userProfilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Dynamic User Cards -->
+                        </div>
                     </div>
                 </div>
 
-                <!-- Add / Edit User Account -->
-                <form id="userForm" onsubmit="handleUserSubmit(event)" class="p-4 bg-cream-100 rounded-xl border border-cream-300 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">2. Add Team Member Account</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Full Name *</label>
-                            <input type="text" id="newUserName" required placeholder="e.g. Marco Reyes" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                <!-- SIGN UP NEW ACCOUNT SECTION -->
+                <div id="authSignupSection" class="hidden space-y-3">
+                    <form id="userForm" onsubmit="handleUserSubmit(event)" class="p-4 bg-cream-100 rounded-xl border border-cream-300 space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700">Create Team Member Account (Sign Up)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Full Name *</label>
+                                <input type="text" id="newUserName" required placeholder="Team Member Name" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Email or Username *</label>
+                                <input type="text" id="newUserEmail" required placeholder="staff@junglebase.ph" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Role *</label>
-                            <select id="newUserRole" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold">
-                                <option value="STAFF">Staff (Log & View)</option>
-                                <option value="MANAGER">Branch Manager (Manage Branch)</option>
-                                <option value="ADMIN">Admin (Full Access)</option>
-                            </select>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Password / PIN *</label>
+                                <input type="password" id="newUserPin" required minlength="4" placeholder="Min 4 chars/PIN" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Access Role *</label>
+                                <select id="newUserRole" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-semibold">
+                                    <option value="STAFF">Staff (Log & View)</option>
+                                    <option value="MANAGER">Branch Manager (Manage Branch)</option>
+                                    <option value="ADMIN">Admin (Full Access)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Assigned Branch</label>
+                                <select id="newUserBranchId" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
+                                    <option value="ALL">All Branches</option>
+                                </select>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-gray-700 uppercase mb-1">Assigned Branch</label>
-                            <select id="newUserBranchId" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs">
-                                <option value="ALL">All Branches</option>
-                            </select>
+                        <div class="flex justify-end pt-1">
+                            <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm flex items-center space-x-1.5">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>Sign Up & Activate Account</span>
+                            </button>
                         </div>
-                    </div>
-                    <div class="flex justify-end pt-1">
-                        <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm flex items-center space-x-1.5">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>Add User Profile</span>
-                        </button>
-                    </div>
-                </form>
+                    </form>
+                </div>
 
                 <!-- Role Permissions Reference -->
                 <div class="text-xs bg-cream-50 p-3.5 rounded-xl border border-cream-200 space-y-1 text-gray-600">
                     <p class="font-bold text-gray-800">Role Permission Rules:</p>
-                    <p><strong class="text-brand-700">ADMIN:</strong> Can add/edit/delete all records, branches, suppliers, products, categories, budgets, and users.</p>
-                    <p><strong class="text-mango-600">MANAGER:</strong> Can add/edit transactions, products, and suppliers; cannot delete branches or wipe system data.</p>
-                    <p><strong class="text-gray-700">STAFF:</strong> Can log transactions and view dashboard/catalogs; cannot delete records or modify branches/categories.</p>
+                    <p><strong class="text-brand-700">ADMIN:</strong> Can add/edit/delete all records, branches, bank accounts, suppliers, products, categories, budgets, and users.</p>
+                    <p><strong class="text-mango-600">MANAGER:</strong> Can add/edit transactions, bank accounts, products, and suppliers; cannot delete branches or wipe system data.</p>
+                    <p><strong class="text-gray-700">STAFF:</strong> Can log transactions and view dashboard/accounts/catalogs; cannot delete records or modify branches/categories.</p>
                 </div>
             </div>
         </div>
@@ -945,27 +1133,34 @@
     <!-- JavaScript Application Logic -->
     <script>
         // Storage Keys
-        const STORAGE_KEY = 'junglebase_transactions_v5';
-        const BUDGET_CAP_KEY = 'junglebase_budget_cap_v5';
-        const SUPPLIER_KEY = 'junglebase_suppliers_v5';
-        const PRODUCT_KEY = 'junglebase_products_v5';
-        const CATEGORY_KEY = 'junglebase_categories_v5';
-        const BRANCH_KEY = 'junglebase_branches_v5';
-        const USERS_KEY = 'junglebase_users_v5';
-        const ACTIVE_USER_KEY = 'junglebase_active_user_v5';
+        const STORAGE_KEY = 'junglebase_transactions_v6';
+        const BUDGET_CAP_KEY = 'junglebase_budget_cap_v6';
+        const SUPPLIER_KEY = 'junglebase_suppliers_v6';
+        const PRODUCT_KEY = 'junglebase_products_v6';
+        const CATEGORY_KEY = 'junglebase_categories_v6';
+        const BRANCH_KEY = 'junglebase_branches_v6';
+        const BANK_ACCOUNTS_KEY = 'junglebase_bank_accounts_v6';
+        const USERS_KEY = 'junglebase_users_v6';
+        const ACTIVE_USER_KEY = 'junglebase_active_user_v6';
 
-        // State Variables
+        // State Variables (Zero pre-seeded transactions)
         let activeBranchId = 'ALL';
         let users = [
-            { id: 'u_admin', name: 'Admin User', role: 'ADMIN', branchId: 'ALL' },
-            { id: 'u_mgr_main', name: 'Main Hub Manager', role: 'MANAGER', branchId: 'b_main' },
-            { id: 'u_staff_pk', name: 'Activity Park Staff', role: 'STAFF', branchId: 'b_north' }
+            { id: 'u_admin', name: 'Admin User', email: 'admin@junglebase.ph', pin: '1234', role: 'ADMIN', branchId: 'ALL' },
+            { id: 'u_mgr_main', name: 'Main Hub Manager', email: 'manager@junglebase.ph', pin: '1234', role: 'MANAGER', branchId: 'b_main' },
+            { id: 'u_staff_pk', name: 'Activity Park Staff', email: 'staff@junglebase.ph', pin: '1234', role: 'STAFF', branchId: 'b_north' }
         ];
         let activeUserId = 'u_admin';
 
         let branches = [
             { id: 'b_main', code: 'MAIN', name: 'Jungle Base Main Hub', type: 'Main Office', address: 'Central Resort & Hub', contact: '0917-000-0000', status: 'ACTIVE' },
             { id: 'b_north', code: 'PK01', name: 'Jungle Base Activity Park', type: 'Secondary Branch', address: 'Outdoor Recreation Zone', contact: '0918-111-2222', status: 'ACTIVE' }
+        ];
+
+        let bankAccounts = [
+            { id: 'ba_cash_main', bankProvider: 'Cash Drawer', accountName: 'Main Hub Petty Cash', accountNumber: 'CASH-01', type: 'Cash', branchId: 'b_main', openingBalance: 0, status: 'ACTIVE' },
+            { id: 'ba_bdo_ops', bankProvider: 'BDO', accountName: 'Jungle Base Operating - BDO', accountNumber: '•••• 1048', type: 'Checking', branchId: 'ALL', openingBalance: 0, status: 'ACTIVE' },
+            { id: 'ba_gcash_hub', bankProvider: 'GCash', accountName: 'Hub Frontdesk GCash', accountNumber: '0917-555-0192', type: 'E-Wallet', branchId: 'ALL', openingBalance: 0, status: 'ACTIVE' }
         ];
 
         let transactions = [];
@@ -975,21 +1170,21 @@
             expense: ['Supplies', 'Utilities', 'Food/Meals', 'Transport', 'Operations', 'Petty Cash', 'Miscellaneous'],
             income: ['Salary/Income', 'Business/Sales', 'Investment', 'Freelance', 'Refund/Bonus']
         };
-        
-        // Palette integrated category colors (Cherimoya, Cantaloupe, Mango, Apple, Guava, Banana)
+
+        // Palette integrated category colors (#B6B644 Apple, #FFAD4F Mango, #FDA075 Cantaloupe, #F0816D Guava, #EFD46B Banana)
         let categoryColors = {
-            'Supplies': '#B6B644',       // Apple
-            'Utilities': '#FDA075',      // Cantaloupe
-            'Food/Meals': '#F0816D',     // Guava
-            'Transport': '#FFAD4F',      // Mango
-            'Operations': '#8A8A2B',     // Darker Apple
-            'Petty Cash': '#EFD46B',      // Banana
-            'Miscellaneous': '#827B66',  // Warm Earthy Grey
-            'Salary/Income': '#B6B644',  // Apple
-            'Business/Sales': '#FFAD4F', // Mango
-            'Investment': '#FDA075',    // Cantaloupe
-            'Freelance': '#EFD46B',     // Banana
-            'Refund/Bonus': '#F0816D'   // Guava
+            'Supplies': '#B6B644',
+            'Utilities': '#FDA075',
+            'Food/Meals': '#F0816D',
+            'Transport': '#FFAD4F',
+            'Operations': '#8A8A2B',
+            'Petty Cash': '#EFD46B',
+            'Miscellaneous': '#827B66',
+            'Salary/Income': '#B6B644',
+            'Business/Sales': '#FFAD4F',
+            'Investment': '#FDA075',
+            'Freelance': '#EFD46B',
+            'Refund/Bonus': '#F0816D'
         };
 
         let monthlyCap = 25000;
@@ -998,14 +1193,6 @@
         let transactionLineItems = [];
         let categoryChart = null;
         let branchComparisonChart = null;
-
-        const paymentIcons = {
-            'GCash': 'fa-mobile-screen-button text-blue-500',
-            'Maya': 'fa-wallet text-emerald-500',
-            'Bank Transfer': 'fa-building-columns text-purple-500',
-            'Cash': 'fa-money-bill-wave text-green-600',
-            'Card': 'fa-credit-card text-amber-600'
-        };
 
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('date').value = new Date().toISOString().split('T')[0];
@@ -1029,10 +1216,22 @@
                 }
 
                 const savedBranches = localStorage.getItem(BRANCH_KEY);
-                if (savedBranches) branches = JSON.parse(savedBranches);
+                if (savedBranches) {
+                    const parsedBranches = JSON.parse(savedBranches);
+                    if (Array.isArray(parsedBranches) && parsedBranches.length > 0) branches = parsedBranches;
+                }
+
+                const savedBanks = localStorage.getItem(BANK_ACCOUNTS_KEY);
+                if (savedBanks) {
+                    const parsedBanks = JSON.parse(savedBanks);
+                    if (Array.isArray(parsedBanks)) bankAccounts = parsedBanks;
+                }
 
                 const savedTx = localStorage.getItem(STORAGE_KEY);
-                if (savedTx) transactions = JSON.parse(savedTx);
+                if (savedTx) {
+                    const parsedTx = JSON.parse(savedTx);
+                    if (Array.isArray(parsedTx)) transactions = parsedTx;
+                }
 
                 const savedCap = localStorage.getItem(BUDGET_CAP_KEY);
                 if (savedCap) {
@@ -1062,6 +1261,7 @@
                 localStorage.setItem(USERS_KEY, JSON.stringify(users));
                 localStorage.setItem(ACTIVE_USER_KEY, activeUserId);
                 localStorage.setItem(BRANCH_KEY, JSON.stringify(branches));
+                localStorage.setItem(BANK_ACCOUNTS_KEY, JSON.stringify(bankAccounts));
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
                 localStorage.setItem(BUDGET_CAP_KEY, monthlyCap.toString());
                 localStorage.setItem(SUPPLIER_KEY, JSON.stringify(suppliers));
@@ -1072,7 +1272,7 @@
             }
         }
 
-        // Navigation & UI Helpers
+        // Multi-User & RBAC Helpers
         function getCurrentUser() {
             return users.find(u => u.id === activeUserId) || users[0];
         }
@@ -1091,18 +1291,64 @@
             const user = getCurrentUser();
             const nameBadge = document.getElementById('activeUserBadge');
             const roleBadge = document.getElementById('activeUserRoleBadge');
-            if (nameBadge) nameBadge.textContent = user.name;
-            if (roleBadge) roleBadge.textContent = user.role;
+            if (nameBadge) nameBadge.textContent = user ? user.name : 'Logged Out';
+            if (roleBadge) roleBadge.textContent = user ? user.role : 'GUEST';
         }
 
-        function openUserModal() {
+        function setAuthModalMode(mode = 'login') {
+            const loginBtn = document.getElementById('authTabLoginBtn');
+            const signupBtn = document.getElementById('authTabSignupBtn');
+            const loginSection = document.getElementById('authLoginSection');
+            const signupSection = document.getElementById('authSignupSection');
+            if (!loginBtn || !signupBtn || !loginSection || !signupSection) return;
+
+            if (mode === 'signup') {
+                signupBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-brand-600 text-white shadow";
+                loginBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
+                signupSection.classList.remove('hidden');
+                loginSection.classList.add('hidden');
+            } else {
+                loginBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-brand-600 text-white shadow";
+                signupBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
+                loginSection.classList.remove('hidden');
+                signupSection.classList.add('hidden');
+            }
+        }
+
+        function openUserModal(initialMode = 'login') {
             const branchSelect = document.getElementById('newUserBranchId');
             if (branchSelect) {
                 branchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
                     branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
             }
+            setAuthModalMode(initialMode);
             renderUserProfilesList();
             openModal('userModal');
+        }
+
+        function handleCredentialLogin(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+            const pin = document.getElementById('loginPin').value.trim();
+
+            const matchedUser = users.find(u =>
+                ((u.email && u.email.toLowerCase() === identifier) || u.name.toLowerCase() === identifier) &&
+                (!u.pin || u.pin === pin)
+            );
+
+            if (!matchedUser) {
+                showToast("Invalid account credentials or PIN.", "error");
+                return;
+            }
+
+            document.getElementById('loginCredentialForm').reset();
+            switchActiveUser(matchedUser.id);
+            closeModal('userModal');
+        }
+
+        function logoutCurrentUser() {
+            openUserModal('login');
+            showToast("Select an account or sign up to switch access.", "info");
         }
 
         function renderUserProfilesList() {
@@ -1121,7 +1367,7 @@
                                 <span class="font-bold text-xs text-gray-900 truncate">${u.name}</span>
                                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${u.role === 'ADMIN' ? 'bg-brand-600 text-white' : (u.role === 'MANAGER' ? 'bg-mango-500 text-white' : 'bg-cream-200 text-gray-700')}">${u.role}</span>
                             </div>
-                            <p class="text-[11px] text-gray-500 truncate mt-0.5"><i class="fa-solid fa-code-branch text-[10px]"></i> ${brLabel}</p>
+                            <p class="text-[11px] text-gray-500 truncate mt-0.5">${u.email || 'Team Account'} • <i class="fa-solid fa-code-branch text-[10px]"></i> ${brLabel}</p>
                         </div>
                         <div class="flex items-center space-x-1.5 shrink-0">
                             ${isCurrent
@@ -1129,7 +1375,7 @@
                                 : `<button onclick="switchActiveUser('${u.id}')" class="text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 px-2.5 py-1 rounded-lg">Login</button>`
                             }
                             ${users.length > 1 && !isCurrent && hasPermission('manage_users')
-                                ? `<button onclick="deleteUserProfile('${u.id}')" class="text-gray-400 hover:text-rose-600 p-1 text-xs" title="Remove User"><i class="fa-regular fa-trash-can"></i></button>`
+                                ? `<button onclick="deleteUserProfile('${u.id}')" class="text-gray-400 hover:text-guava-600 p-1 text-xs" title="Remove User"><i class="fa-regular fa-trash-can"></i></button>`
                                 : ''
                             }
                         </div>
@@ -1156,25 +1402,42 @@
 
         function handleUserSubmit(e) {
             e.preventDefault();
-            if (!hasPermission('manage_users')) {
-                showToast("Only Admins can add or manage user accounts.", "error");
-                return;
-            }
+            const currentUser = getCurrentUser();
             const name = document.getElementById('newUserName').value.trim();
-            const role = document.getElementById('newUserRole').value;
-            const branchId = document.getElementById('newUserBranchId').value;
-            if (!name) return;
+            const email = document.getElementById('newUserEmail').value.trim();
+            const pin = document.getElementById('newUserPin').value.trim();
+            let role = document.getElementById('newUserRole').value;
+            let branchId = document.getElementById('newUserBranchId').value;
+            if (!name || !email || !pin) return;
 
-            users.push({
+            if (!currentUser || currentUser.role !== 'ADMIN') {
+                role = 'STAFF';
+                if (branchId === 'ALL' && branches.length > 0) {
+                    branchId = branches[0].id;
+                }
+            }
+
+            const newUser = {
                 id: 'u_' + Date.now(),
                 name,
+                email,
+                pin,
                 role,
                 branchId
-            });
+            };
+            users.push(newUser);
+            activeUserId = newUser.id;
+            if (newUser.branchId && newUser.branchId !== 'ALL') {
+                activeBranchId = newUser.branchId;
+                const globalSelect = document.getElementById('globalBranchSelect');
+                if (globalSelect) globalSelect.value = activeBranchId;
+            }
             saveData();
             document.getElementById('userForm').reset();
+            setAuthModalMode('login');
             renderUserProfilesList();
-            showToast(`Added user profile for ${name}`, "success");
+            updateUI();
+            showToast(`Signed up and logged in as ${name} (${role})`, "success");
         }
 
         function deleteUserProfile(userId) {
@@ -1189,47 +1452,580 @@
             showToast("User profile removed.", "info");
         }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            const targetContent = document.getElementById(`tabContent-${tabId}`);
-            if (targetContent) targetContent.classList.remove('hidden');
+        // Bank & Payment Accounts Logic
+        function getBankAccountStats(account) {
+            const opening = parseFloat(account.openingBalance) || 0;
+            let inflows = 0;
+            let outflows = 0;
 
-            document.querySelectorAll('nav button').forEach(btn => {
-                btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 text-white hover:bg-white/20 whitespace-nowrap';
+            transactions.forEach(tx => {
+                if (tx.bankAccountId === account.id) {
+                    const amt = parseFloat(tx.amount) || 0;
+                    if (tx.type === 'INCOME') {
+                        inflows += amt;
+                    } else {
+                        outflows += amt;
+                    }
+                }
             });
-            const activeBtn = document.getElementById(`tabBtn-${tabId}`);
-            if (activeBtn) {
-                activeBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-2 bg-white/30 text-white whitespace-nowrap';
-            }
 
-            if (tabId === 'branches') renderBranchesTable();
-            if (tabId === 'products') renderProductsTable();
-            if (tabId === 'suppliers') renderSuppliersTable();
-            if (tabId === 'categories') renderCategoriesView();
+            const currentBalance = opening + inflows - outflows;
+            return { opening, inflows, outflows, currentBalance };
         }
 
-        function onGlobalBranchChange(val) {
-            activeBranchId = val;
-            const printBranchLabel = document.getElementById('printReportBranch');
-            if (printBranchLabel) {
-                if (val === 'ALL') {
-                    printBranchLabel.textContent = 'Active Filter: All Branches (Consolidated)';
-                } else {
-                    const br = branches.find(b => b.id === val);
-                    printBranchLabel.textContent = `Active Filter: ${br ? br.name : val}`;
-                }
+        function getBankAccountLabel(bankAccountId, fallbackMethod = '') {
+            const acc = bankAccounts.find(b => b.id === bankAccountId);
+            if (acc) {
+                const suffix = acc.accountNumber ? ` (${acc.accountNumber})` : '';
+                return `${acc.bankProvider} - ${acc.accountName}${suffix}`;
             }
+            return fallbackMethod || 'Unassigned Account';
+        }
+
+        function openBankAccountModal(accountId = null) {
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit managing bank accounts.", "error");
+                return;
+            }
+
+            const branchSelect = document.getElementById('bankBranchId');
+            branchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
+                branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+
+            const form = document.getElementById('bankAccountForm');
+            form.reset();
+
+            if (accountId) {
+                const acc = bankAccounts.find(b => b.id === accountId);
+                if (!acc) return;
+                document.getElementById('bankModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit Bank / Payment Account</span>';
+                document.getElementById('editingBankId').value = acc.id;
+                document.getElementById('bankProvider').value = acc.bankProvider || '';
+                document.getElementById('bankType').value = acc.type || 'Checking';
+                document.getElementById('bankAccountName').value = acc.accountName || '';
+                document.getElementById('bankAccountNumber').value = acc.accountNumber || '';
+                document.getElementById('bankBranchId').value = acc.branchId || 'ALL';
+                document.getElementById('bankOpeningBalance').value = (parseFloat(acc.openingBalance) || 0).toFixed(2);
+                document.getElementById('bankStatus').value = acc.status || 'ACTIVE';
+            } else {
+                document.getElementById('bankModalTitle').innerHTML = '<i class="fa-solid fa-landmark"></i> <span>Add Bank / Payment Account</span>';
+                document.getElementById('editingBankId').value = '';
+                document.getElementById('bankBranchId').value = activeBranchId !== 'ALL' ? activeBranchId : 'ALL';
+                document.getElementById('bankOpeningBalance').value = '0.00';
+                document.getElementById('bankStatus').value = 'ACTIVE';
+            }
+
+            openModal('bankAccountModal');
+        }
+
+        function handleBankAccountSubmit(e) {
+            e.preventDefault();
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit saving bank accounts.", "error");
+                return;
+            }
+
+            const editingId = document.getElementById('editingBankId').value;
+            const bankProvider = document.getElementById('bankProvider').value.trim();
+            const type = document.getElementById('bankType').value;
+            const accountName = document.getElementById('bankAccountName').value.trim();
+            const accountNumber = document.getElementById('bankAccountNumber').value.trim();
+            const branchId = document.getElementById('bankBranchId').value;
+            const openingBalance = parseFloat(document.getElementById('bankOpeningBalance').value) || 0;
+            const status = document.getElementById('bankStatus').value;
+
+            if (!bankProvider || !accountName) return;
+
+            if (editingId) {
+                const idx = bankAccounts.findIndex(b => b.id === editingId);
+                if (idx !== -1) {
+                    bankAccounts[idx] = {
+                        ...bankAccounts[idx],
+                        bankProvider,
+                        type,
+                        accountName,
+                        accountNumber,
+                        branchId,
+                        openingBalance,
+                        status
+                    };
+                    showToast("Bank account updated successfully.", "success");
+                }
+            } else {
+                bankAccounts.push({
+                    id: 'ba_' + Date.now(),
+                    bankProvider,
+                    type,
+                    accountName,
+                    accountNumber,
+                    branchId,
+                    openingBalance,
+                    status
+                });
+                showToast("New bank/payment account added.", "success");
+            }
+
+            saveData();
+            closeModal('bankAccountModal');
             updateUI();
         }
 
+        function toggleBankAccountStatus(accountId) {
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit changing account status.", "error");
+                return;
+            }
+            const acc = bankAccounts.find(b => b.id === accountId);
+            if (!acc) return;
+            acc.status = acc.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+            saveData();
+            updateUI();
+            showToast(`${acc.accountName} marked as ${acc.status}.`, "info");
+        }
+
+        function deleteBankAccount(accountId) {
+            if (!hasPermission('clear_all')) {
+                showToast("Only Admins can delete bank accounts.", "error");
+                return;
+            }
+            const inUse = transactions.some(tx => tx.bankAccountId === accountId);
+            if (inUse) {
+                showToast("Account has existing transactions. Mark it Inactive instead.", "error");
+                return;
+            }
+            bankAccounts = bankAccounts.filter(b => b.id !== accountId);
+            saveData();
+            updateUI();
+            showToast("Bank account deleted.", "info");
+        }
+
+        function filterTransactionsByBankAccount(accountId) {
+            const filterSelect = document.getElementById('filterBankAccount');
+            if (filterSelect) {
+                filterSelect.value = accountId;
+            }
+            switchTab('dashboard');
+            applyFilters();
+            showToast("Filtered transactions by selected bank account.", "info");
+        }
+
+        function renderBankAccountsTab() {
+            const tbody = document.getElementById('bankAccountsTableBody');
+            const summaryContainer = document.getElementById('bankSummaryCards');
+            if (!tbody || !summaryContainer) return;
+
+            const visibleAccounts = bankAccounts.filter(acc =>
+                activeBranchId === 'ALL' || acc.branchId === 'ALL' || acc.branchId === activeBranchId
+            );
+
+            let totalOpening = 0;
+            let totalInflows = 0;
+            let totalOutflows = 0;
+            let totalCurrent = 0;
+
+            visibleAccounts.forEach(acc => {
+                const st = getBankAccountStats(acc);
+                totalOpening += st.opening;
+                totalInflows += st.inflows;
+                totalOutflows += st.outflows;
+                totalCurrent += st.currentBalance;
+            });
+
+            summaryContainer.innerHTML = `
+                <div class="p-4 rounded-xl bg-cream-50 border border-cream-300">
+                    <p class="text-[11px] font-bold uppercase text-gray-500">Total Combined Balance</p>
+                    <p class="text-xl font-extrabold text-brand-700 mt-1">${formatCurrency(totalCurrent)}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">${visibleAccounts.length} account(s) in view</p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                    <p class="text-[11px] font-bold uppercase text-emerald-700">Total Account Inflows</p>
+                    <p class="text-xl font-extrabold text-emerald-700 mt-1">+${formatCurrency(totalInflows)}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Opening: ${formatCurrency(totalOpening)}</p>
+                </div>
+                <div class="p-4 rounded-xl bg-guava-400/15 border border-guava-400/50">
+                    <p class="text-[11px] font-bold uppercase text-guava-600">Total Account Outflows</p>
+                    <p class="text-xl font-extrabold text-guava-600 mt-1">-${formatCurrency(totalOutflows)}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Recorded expense deductions</p>
+                </div>
+            `;
+
+            if (visibleAccounts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-xs text-gray-400">No bank or payment accounts configured for this branch.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = visibleAccounts.map(acc => {
+                const st = getBankAccountStats(acc);
+                const br = branches.find(b => b.id === acc.branchId);
+                const branchText = acc.branchId === 'ALL' ? 'All Branches' : (br ? `${br.code} - ${br.name}` : 'Branch');
+                const isActive = acc.status === 'ACTIVE';
+
+                return `
+                    <tr class="hover:bg-cream-50 transition-colors ${!isActive ? 'opacity-65' : ''}">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-gray-900 flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-800 text-xs font-extrabold">${acc.bankProvider}</span>
+                                <span>${acc.accountName}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-gray-600">
+                            <span class="font-semibold text-gray-800">${acc.type}</span>
+                            ${acc.accountNumber ? `<div class="text-[11px] text-gray-500">${acc.accountNumber}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-xs font-medium text-gray-700">${branchText}</td>
+                        <td class="py-3 px-4 text-xs">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}">${acc.status}</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-right font-medium text-gray-700">${formatCurrency(st.opening)}</td>
+                        <td class="py-3 px-4 text-xs text-right font-bold text-emerald-600">+${formatCurrency(st.inflows)}</td>
+                        <td class="py-3 px-4 text-xs text-right font-bold text-guava-600">-${formatCurrency(st.outflows)}</td>
+                        <td class="py-3 px-4 text-sm text-right font-extrabold ${st.currentBalance < 0 ? 'text-guava-600' : 'text-brand-700'}">${formatCurrency(st.currentBalance)}</td>
+                        <td class="py-3 px-4 text-center action-column whitespace-nowrap">
+                            <button onclick="filterTransactionsByBankAccount('${acc.id}')" class="text-brand-700 hover:text-brand-800 p-1.5 text-xs" title="View Account Transactions">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </button>
+                            <button onclick="openBankAccountModal('${acc.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs" title="Edit Account">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="toggleBankAccountStatus('${acc.id}')" class="text-gray-600 hover:text-gray-900 p-1.5 text-xs" title="Toggle Active/Inactive">
+                                <i class="fa-solid fa-power-off"></i>
+                            </button>
+                            ${hasPermission('clear_all') ? `
+                                <button onclick="deleteBankAccount('${acc.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs" title="Delete Account">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Branch Navigation & CRUD Handlers
+        function onGlobalBranchChange(branchId) {
+            activeBranchId = branchId;
+            updateUI();
+            const label = branchId === 'ALL' ? 'All Branches (Consolidated)' : branches.find(b => b.id === branchId)?.name || branchId;
+            showToast(`Switched view to ${label}`, 'info');
+        }
+
+        function openBranchModal(branchId = null) {
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit managing branches.", "error");
+                return;
+            }
+            const form = document.getElementById('branchForm');
+            form.reset();
+            if (branchId) {
+                const br = branches.find(b => b.id === branchId);
+                if (!br) return;
+                document.getElementById('branchModalTitle').textContent = 'Edit Branch Location';
+                document.getElementById('editingBranchId').value = br.id;
+                document.getElementById('branchCode').value = br.code;
+                document.getElementById('branchName').value = br.name;
+                document.getElementById('branchType').value = br.type;
+                document.getElementById('branchAddress').value = br.address || '';
+                document.getElementById('branchContact').value = br.contact || '';
+                document.getElementById('branchStatus').value = br.status || 'ACTIVE';
+            } else {
+                document.getElementById('branchModalTitle').textContent = 'Add New Branch Location';
+                document.getElementById('editingBranchId').value = '';
+            }
+            openModal('branchModal');
+        }
+
+        function handleBranchSubmit(e) {
+            e.preventDefault();
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit saving branch records.", "error");
+                return;
+            }
+            const id = document.getElementById('editingBranchId').value;
+            const code = document.getElementById('branchCode').value.trim().toUpperCase();
+            const name = document.getElementById('branchName').value.trim();
+            const type = document.getElementById('branchType').value;
+            const address = document.getElementById('branchAddress').value.trim();
+            const contact = document.getElementById('branchContact').value.trim();
+            const status = document.getElementById('branchStatus').value;
+
+            if (!code || !name) return;
+
+            if (id) {
+                const idx = branches.findIndex(b => b.id === id);
+                if (idx !== -1) {
+                    branches[idx] = { ...branches[idx], code, name, type, address, contact, status };
+                    showToast('Branch updated successfully.', 'success');
+                }
+            } else {
+                branches.push({ id: 'b_' + Date.now(), code, name, type, address, contact, status });
+                showToast('New branch added successfully.', 'success');
+            }
+
+            saveData();
+            closeModal('branchModal');
+            updateUI();
+        }
+
+        function deleteBranch(branchId) {
+            if (!hasPermission('delete_branch')) {
+                showToast("Only Admins can delete branches.", "error");
+                return;
+            }
+            if (branches.length <= 1) {
+                showToast('At least one branch must remain active.', 'error');
+                return;
+            }
+            branches = branches.filter(b => b.id !== branchId);
+            if (activeBranchId === branchId) activeBranchId = 'ALL';
+            saveData();
+            updateUI();
+            showToast('Branch deleted.', 'info');
+        }
+
+        function renderBranchesTable() {
+            const tbody = document.getElementById('branchesTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = branches.map(br => {
+                const branchExpenses = transactions
+                    .filter(t => t.type === 'EXPENSE' && t.branchId === br.id)
+                    .reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+
+                return `
+                    <tr class="hover:bg-cream-50 transition-colors">
+                        <td class="py-3 px-4 font-bold text-brand-700">${br.code}</td>
+                        <td class="py-3 px-4 font-semibold text-gray-800">${br.name}</td>
+                        <td class="py-3 px-4 text-xs text-gray-600">${br.type}</td>
+                        <td class="py-3 px-4 text-xs text-gray-600">
+                            ${br.address ? `<div>${br.address}</div>` : ''}
+                            ${br.contact ? `<div class="text-[11px] text-gray-400">${br.contact}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-xs">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${br.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}">${br.status}</span>
+                        </td>
+                        <td class="py-3 px-4 text-sm font-bold text-right text-guava-600">${formatCurrency(branchExpenses)}</td>
+                        <td class="py-3 px-4 text-center action-column">
+                            <button onclick="openBranchModal('${br.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs"><i class="fa-regular fa-pen-to-square"></i></button>
+                            ${hasPermission('delete_branch') ? `
+                                <button onclick="deleteBranch('${br.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs"><i class="fa-regular fa-trash-can"></i></button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Tab & Modal Control
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('bg-white/30', 'text-white');
+                btn.classList.add('text-white');
+            });
+
+            const activeContent = document.getElementById(`tabContent-${tabName}`);
+            const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+            if (activeContent) activeContent.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white/30', 'text-white');
+            }
+        }
+
+        function openModal(modalId, editTxId = null) {
+            if (modalId === 'recordModal' && !editTxId && !hasPermission('create_tx')) {
+                showToast("Your role does not permit logging transactions.", "error");
+                return;
+            }
+            if (modalId === 'recordModal' && editTxId) {
+                openEditModal(editTxId);
+                return;
+            }
+
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            const container = modal.querySelector('div.transform');
+
+            if (modalId === 'recordModal') {
+                document.getElementById('recordForm').reset();
+                document.getElementById('editingId').value = '';
+                document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-circle-plus"></i> <span>Record Financial Entry</span>';
+                document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+                const branchSelect = document.getElementById('entryBranchId');
+                if (activeBranchId !== 'ALL' && branchSelect.querySelector(`option[value="${activeBranchId}"]`)) {
+                    branchSelect.value = activeBranchId;
+                } else if (branches.length > 0) {
+                    branchSelect.value = branches[0].id;
+                }
+
+                const bankSelect = document.getElementById('entryBankAccountId');
+                const activeBanks = bankAccounts.filter(b => b.status === 'ACTIVE');
+                if (activeBanks.length > 0) {
+                    bankSelect.value = activeBanks[0].id;
+                } else if (bankAccounts.length > 0) {
+                    bankSelect.value = bankAccounts[0].id;
+                }
+
+                transactionLineItems = [];
+                setFormType('EXPENSE');
+                renderTransactionLineItems();
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                if (container) container.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            const container = modal.querySelector('div.transform');
+            modal.classList.add('opacity-0');
+            if (container) container.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function setFormType(type) {
+            currentFormType = type;
+            const expBtn = document.getElementById('typeExpenseBtn');
+            const incBtn = document.getElementById('typeIncomeBtn');
+
+            if (type === 'EXPENSE') {
+                expBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-guava-600 text-white shadow";
+                incBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
+            } else {
+                incBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-emerald-600 text-white shadow";
+                expBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
+            }
+            populateCategorySelect(document.getElementById('category'), type);
+        }
+
+        // Dynamic Line Items Builder
+        function addTransactionLineItem(item = null) {
+            const newItem = item || {
+                id: 'line_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                productId: '',
+                name: '',
+                qty: 1,
+                price: 0,
+                total: 0
+            };
+            transactionLineItems.push(newItem);
+            renderTransactionLineItems();
+            recalculateLineItemsTotal();
+        }
+
+        function removeTransactionLineItem(lineId) {
+            transactionLineItems = transactionLineItems.filter(i => i.id !== lineId);
+            renderTransactionLineItems();
+            recalculateLineItemsTotal();
+        }
+
+        function onLineProductSelect(lineId, productId) {
+            const line = transactionLineItems.find(i => i.id === lineId);
+            if (!line) return;
+            line.productId = productId;
+            if (productId) {
+                const prod = products.find(p => p.id === productId);
+                if (prod) {
+                    line.name = prod.name;
+                    line.price = parseFloat(prod.price) || 0;
+                    line.total = (parseFloat(line.qty) || 1) * line.price;
+                }
+            }
+            renderTransactionLineItems();
+            recalculateLineItemsTotal();
+        }
+
+        function onLineInputChange(lineId, field, value) {
+            const line = transactionLineItems.find(i => i.id === lineId);
+            if (!line) return;
+
+            if (field === 'qty') {
+                line.qty = Math.max(0.01, parseFloat(value) || 1);
+                line.total = line.qty * (parseFloat(line.price) || 0);
+            } else if (field === 'price') {
+                line.price = Math.max(0, parseFloat(value) || 0);
+                line.total = (parseFloat(line.qty) || 1) * line.price;
+            } else if (field === 'name') {
+                line.name = value;
+            }
+
+            const totalCell = document.getElementById(`lineTotal_${lineId}`);
+            if (totalCell) totalCell.textContent = formatCurrency(line.total);
+
+            recalculateLineItemsTotal();
+        }
+
+        function recalculateLineItemsTotal() {
+            if (transactionLineItems.length === 0) return;
+            const sum = transactionLineItems.reduce((acc, i) => acc + (parseFloat(i.total) || 0), 0);
+            const amountInput = document.getElementById('amount');
+            if (amountInput) {
+                amountInput.value = sum.toFixed(2);
+            }
+        }
+
+        function renderTransactionLineItems() {
+            const tbody = document.getElementById('lineItemsTbody');
+            if (!tbody) return;
+
+            if (transactionLineItems.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-3 text-center text-gray-400 text-xs">
+                            No line items added. Enter a Total Amount directly below, or click "+ Add Item Line".
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const productOptions = '<option value="">-- Custom / Manual Item --</option>' +
+                products.map(p => `<option value="${p.id}">${p.sku} - ${p.name} (${formatCurrency(p.price)})</option>`).join('');
+
+            tbody.innerHTML = transactionLineItems.map(line => {
+                return `
+                    <tr class="align-middle">
+                        <td class="py-1.5 px-1 space-y-1">
+                            <select onchange="onLineProductSelect('${line.id}', this.value)" class="w-full px-2 py-1 bg-white border border-gray-300 rounded text-xs">
+                                ${productOptions}
+                            </select>
+                            <input type="text" value="${line.name || ''}" placeholder="Item description..." oninput="onLineInputChange('${line.id}', 'name', this.value)" class="w-full px-2 py-1 bg-white border border-gray-300 rounded text-xs">
+                        </td>
+                        <td class="py-1.5 px-1">
+                            <input type="number" step="0.01" min="0.01" value="${line.qty}" onchange="onLineInputChange('${line.id}', 'qty', this.value)" class="w-full px-1.5 py-1 bg-white border border-gray-300 rounded text-xs text-center">
+                        </td>
+                        <td class="py-1.5 px-1">
+                            <input type="number" step="0.01" min="0" value="${line.price}" onchange="onLineInputChange('${line.id}', 'price', this.value)" class="w-full px-1.5 py-1 bg-white border border-gray-300 rounded text-xs text-right">
+                        </td>
+                        <td id="lineTotal_${line.id}" class="py-1.5 px-1 text-xs font-bold text-gray-800 text-right">${formatCurrency(line.total)}</td>
+                        <td class="py-1.5 px-1 text-center">
+                            <button type="button" onclick="removeTransactionLineItem('${line.id}')" class="text-guava-600 hover:text-guava-700 p-1 text-xs">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            transactionLineItems.forEach(line => {
+                const tr = tbody.querySelector(`select[onchange*="${line.id}"]`);
+                if (tr && line.productId) tr.value = line.productId;
+            });
+        }
+
         function populateDropdowns() {
-            // Branch selectors
-            const globalSelect = document.getElementById('globalBranchSelect');
-            if (globalSelect) {
-                const currentVal = globalSelect.value;
-                globalSelect.innerHTML = '<option value="ALL">All Branches (Consolidated)</option>' +
+            const globalBranchSelect = document.getElementById('globalBranchSelect');
+            if (globalBranchSelect) {
+                const prevVal = activeBranchId;
+                globalBranchSelect.innerHTML = '<option value="ALL">All Branches (Consolidated)</option>' +
                     branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
-                globalSelect.value = currentVal || activeBranchId;
+                globalBranchSelect.value = prevVal;
             }
 
             const entryBranchSelect = document.getElementById('entryBranchId');
@@ -1239,201 +2035,238 @@
 
             const prodBranchSelect = document.getElementById('prodBranchId');
             if (prodBranchSelect) {
-                prodBranchSelect.innerHTML = branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+                prodBranchSelect.innerHTML = '<option value="ALL">All Branches</option>' +
+                    branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
             }
 
-            // Category filter
-            const filterCategory = document.getElementById('filterCategory');
-            if (filterCategory) {
-                const currentVal = filterCategory.value;
+            populateCategorySelect(document.getElementById('category'), currentFormType);
+            populateCategorySelect(document.getElementById('prodCategory'), 'EXPENSE');
+
+            const filterCat = document.getElementById('filterCategory');
+            if (filterCat) {
+                const prevCat = filterCat.value || 'ALL';
                 const allCats = [...new Set([...categories.expense, ...categories.income])];
-                filterCategory.innerHTML = '<option value="ALL">All Categories</option>' +
+                filterCat.innerHTML = '<option value="ALL">All Categories</option>' +
                     allCats.map(c => `<option value="${c}">${c}</option>`).join('');
-                filterCategory.value = currentVal || 'ALL';
+                filterCat.value = allCats.includes(prevCat) ? prevCat : 'ALL';
             }
 
-            // Modal Form Category Select
-            const catSelect = document.getElementById('category');
-            if (catSelect) {
-                const currentCats = currentFormType === 'EXPENSE' ? categories.expense : categories.income;
-                catSelect.innerHTML = currentCats.map(c => `<option value="${c}">${c}</option>`).join('');
+            const filterBank = document.getElementById('filterBankAccount');
+            if (filterBank) {
+                const prevBank = filterBank.value || 'ALL';
+                filterBank.innerHTML = '<option value="ALL">All Bank Accounts</option>' +
+                    bankAccounts.map(b => `<option value="${b.id}">${b.bankProvider} - ${b.accountName}</option>`).join('');
+                filterBank.value = prevBank;
             }
 
-            const prodCatSelect = document.getElementById('prodCategory');
-            if (prodCatSelect) {
-                prodCatSelect.innerHTML = categories.expense.map(c => `<option value="${c}">${c}</option>`).join('');
-            }
-
-            // Supplier selects
-            const suppOpts = '<option value="">None / General</option>' + suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-            const entrySupp = document.getElementById('entrySupplierId');
-            if (entrySupp) entrySupp.innerHTML = suppOpts;
-            const prodSupp = document.getElementById('prodSupplierId');
-            if (prodSupp) prodSupp.innerHTML = suppOpts;
-        }
-
-        function openModal(modalId) {
-            populateDropdowns();
-            const modal = document.getElementById(modalId);
-            if (!modal) return;
-            const container = modal.querySelector('div');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                if (container) {
-                    container.classList.remove('scale-95');
-                    container.classList.add('scale-100');
+            const entryBank = document.getElementById('entryBankAccountId');
+            if (entryBank) {
+                const prevEntryBank = entryBank.value;
+                const activeBanks = bankAccounts.filter(b => b.status === 'ACTIVE' || b.id === prevEntryBank);
+                entryBank.innerHTML = activeBanks.map(b => {
+                    const st = getBankAccountStats(b);
+                    return `<option value="${b.id}">${b.bankProvider} - ${b.accountName} (${formatCurrency(st.currentBalance)})</option>`;
+                }).join('');
+                if (prevEntryBank && activeBanks.some(b => b.id === prevEntryBank)) {
+                    entryBank.value = prevEntryBank;
                 }
-            }, 10);
+            }
 
-            if (modalId === 'recordModal' && !document.getElementById('editingId').value) {
-                transactionLineItems = [];
-                renderTransactionLineItems();
+            const entrySup = document.getElementById('entrySupplierId');
+            const prodSup = document.getElementById('prodSupplierId');
+            if (entrySup) {
+                const prevSup = entrySup.value;
+                entrySup.innerHTML = '<option value="">None / General</option>' +
+                    suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                entrySup.value = prevSup;
+            }
+            if (prodSup) {
+                const prevPSup = prodSup.value;
+                prodSup.innerHTML = '<option value="">None / Open Market</option>' +
+                    suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                prodSup.value = prevPSup;
             }
         }
 
-        function setFormType(type) {
-            currentFormType = type;
-            const expBtn = document.getElementById('typeExpenseBtn');
-            const incBtn = document.getElementById('typeIncomeBtn');
-            if (type === 'EXPENSE') {
-                expBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-rose-600 text-white shadow";
-                incBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
-            } else {
-                incBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 bg-emerald-600 text-white shadow";
-                expBtn.className = "py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center space-x-1.5 text-gray-600 hover:text-gray-900";
+        function populateCategorySelect(selectEl, type) {
+            if (!selectEl) return;
+            const prev = selectEl.value;
+            const list = type === 'INCOME' ? categories.income : categories.expense;
+            selectEl.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (prev && list.includes(prev)) selectEl.value = prev;
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const editingId = document.getElementById('editingId').value;
+            if (!editingId && !hasPermission('create_tx')) {
+                showToast("Your role does not permit logging transactions.", "error");
+                return;
             }
-            populateDropdowns();
+
+            const branchId = document.getElementById('entryBranchId').value;
+            const bankAccountId = document.getElementById('entryBankAccountId').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const supplierId = document.getElementById('entrySupplierId').value;
+            const bankObj = bankAccounts.find(b => b.id === bankAccountId);
+            const paymentMethod = bankObj ? bankObj.bankProvider : 'Cash';
+            const date = document.getElementById('date').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!amount || amount <= 0 || !date || !branchId) {
+                showToast("Please fill all required fields with valid values.", "error");
+                return;
+            }
+
+            const itemsPayload = transactionLineItems.map(i => ({
+                productId: i.productId || null,
+                name: i.name || 'Item Entry',
+                qty: parseFloat(i.qty) || 1,
+                price: parseFloat(i.price) || 0,
+                total: parseFloat(i.total) || 0
+            }));
+
+            const currentUser = getCurrentUser();
+
+            if (editingId) {
+                const index = transactions.findIndex(t => t.id === editingId);
+                if (index !== -1) {
+                    const existingTx = transactions[index];
+                    if (currentUser.role === 'STAFF' && existingTx.createdById !== currentUser.id) {
+                        showToast("Staff can only edit entries they created.", "error");
+                        return;
+                    }
+                    transactions[index] = {
+                        ...existingTx,
+                        branchId,
+                        bankAccountId,
+                        type: currentFormType,
+                        amount,
+                        category,
+                        supplierId: supplierId || null,
+                        lineItems: itemsPayload,
+                        paymentMethod,
+                        date,
+                        notes,
+                        updatedById: currentUser.id,
+                        updatedByName: currentUser.name,
+                        updatedByRole: currentUser.role
+                    };
+                    showToast("Record updated successfully!", "success");
+                }
+            } else {
+                transactions.unshift({
+                    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    branchId,
+                    bankAccountId,
+                    type: currentFormType,
+                    amount,
+                    category,
+                    supplierId: supplierId || null,
+                    lineItems: itemsPayload,
+                    paymentMethod,
+                    date,
+                    notes,
+                    createdById: currentUser.id,
+                    createdByName: currentUser.name,
+                    createdByRole: currentUser.role,
+                    createdAt: new Date().toISOString()
+                });
+                showToast(`${currentFormType === 'INCOME' ? 'Income' : 'Expense'} recorded!`, "success");
+            }
+
+            saveData();
+            closeModal('recordModal');
+            updateUI();
         }
 
         function openEditModal(id) {
             const tx = transactions.find(t => t.id === id);
             if (!tx) return;
 
+            const currentUser = getCurrentUser();
+            if (currentUser.role === 'STAFF' && tx.createdById !== currentUser.id) {
+                showToast("Staff can only edit entries they created.", "error");
+                return;
+            }
+
+            const modal = document.getElementById('recordModal');
+            const container = modal.querySelector('div.transform');
+
             document.getElementById('editingId').value = tx.id;
-            document.getElementById('entryBranchId').value = tx.branchId || branches[0].id;
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit Financial Entry</span>';
             setFormType(tx.type);
+
+            if (tx.branchId && document.getElementById('entryBranchId').querySelector(`option[value="${tx.branchId}"]`)) {
+                document.getElementById('entryBranchId').value = tx.branchId;
+            }
+
+            const entryBankEl = document.getElementById('entryBankAccountId');
+            if (tx.bankAccountId && !entryBankEl.querySelector(`option[value="${tx.bankAccountId}"]`)) {
+                const matchedByName = bankAccounts.find(b => b.bankProvider === tx.paymentMethod);
+                if (matchedByName) entryBankEl.value = matchedByName.id;
+            } else if (tx.bankAccountId) {
+                entryBankEl.value = tx.bankAccountId;
+            }
+
             document.getElementById('amount').value = tx.amount;
             document.getElementById('category').value = tx.category;
-            document.getElementById('paymentMethod').value = tx.paymentMethod;
-            document.getElementById('date').value = tx.date;
-            document.getElementById('notes').value = tx.notes === '—' ? '' : tx.notes;
             document.getElementById('entrySupplierId').value = tx.supplierId || '';
+            document.getElementById('date').value = tx.date;
+            document.getElementById('notes').value = tx.notes || '';
 
-            transactionLineItems = tx.items ? [...tx.items] : [];
+            transactionLineItems = Array.isArray(tx.lineItems)
+                ? tx.lineItems.map((i, idx) => ({
+                    id: 'line_edit_' + idx + '_' + Date.now(),
+                    productId: i.productId || '',
+                    name: i.name || '',
+                    qty: i.qty || 1,
+                    price: i.price || 0,
+                    total: i.total || 0
+                }))
+                : [];
             renderTransactionLineItems();
 
-            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square"></i><span>Edit Financial Entry</span>';
-            openModal('recordModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                if (container) container.classList.remove('scale-95');
+            }, 10);
         }
 
-        function triggerPrint(type = 'dashboard') {
-            document.getElementById('printReportDate').textContent = `Generated on: ${new Date().toLocaleString()}`;
-            window.print();
-        }
-
-        // Branch Module Handlers
-        function openBranchModal(bId = null) {
-            if (bId) {
-                const b = branches.find(x => x.id === bId);
-                if (b) {
-                    document.getElementById('editingBranchId').value = b.id;
-                    document.getElementById('branchCode').value = b.code;
-                    document.getElementById('branchType').value = b.type || 'Secondary Branch';
-                    document.getElementById('branchName').value = b.name;
-                    document.getElementById('branchAddress').value = b.address || '';
-                    document.getElementById('branchContact').value = b.contact || '';
-                    document.getElementById('branchStatus').value = b.status || 'ACTIVE';
-                }
-            } else {
-                document.getElementById('branchForm').reset();
-                document.getElementById('editingBranchId').value = '';
+        function deleteTransaction(id) {
+            if (!hasPermission('delete_tx')) {
+                showToast("Your role does not permit deleting transaction records.", "error");
+                return;
             }
-            openModal('branchModal');
-        }
-
-        function handleBranchSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('editingBranchId').value;
-            const code = document.getElementById('branchCode').value.toUpperCase();
-            const type = document.getElementById('branchType').value;
-            const name = document.getElementById('branchName').value;
-            const address = document.getElementById('branchAddress').value;
-            const contact = document.getElementById('branchContact').value;
-            const status = document.getElementById('branchStatus').value;
-
-            if (id) {
-                const idx = branches.findIndex(b => b.id === id);
-                if (idx !== -1) branches[idx] = { id, code, type, name, address, contact, status };
-            } else {
-                branches.push({ id: 'b_' + Date.now(), code, type, name, address, contact, status });
-            }
-
+            transactions = transactions.filter(t => t.id !== id);
             saveData();
-            closeModal('branchModal');
-            renderBranchesTable();
             updateUI();
-            showToast("Branch saved!", "success");
+            showToast("Transaction deleted.", "info");
         }
 
-        function deleteBranch(id) {
-            if (!hasPermission('delete_branch')) {
-                showToast("Permission denied: Only Admins can delete branches.", "error");
+        function confirmClearAll() {
+            if (!hasPermission('clear_all')) {
+                showToast("Only Admins can wipe system data.", "error");
                 return;
             }
-            if (branches.length <= 1) {
-                showToast("At least one branch must remain.", "error");
+            transactions = [];
+            saveData();
+            updateUI();
+            showToast("All transactions cleared.", "info");
+        }
+
+        function updateBudgetCap(val) {
+            if (!hasPermission('edit_budget')) {
+                showToast("Only Admins and Managers can change the budget cap.", "error");
+                document.getElementById('monthlyCapInput').value = monthlyCap;
                 return;
             }
-            if (window.confirm("Are you sure you want to delete this branch?")) {
-                branches = branches.filter(b => b.id !== id);
-                if (activeBranchId === id) activeBranchId = 'ALL';
-                saveData();
-                renderBranchesTable();
-                updateUI();
-                showToast("Branch deleted.", "info");
-            }
-        }
-
-        function renderBranchesTable() {
-            const tbody = document.getElementById('branchesTableBody');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-
-            branches.forEach(b => {
-                const totalBranchExp = transactions
-                    .filter(t => t.branchId === b.id && t.type === 'EXPENSE')
-                    .reduce((sum, t) => sum + t.amount, 0);
-
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-cream-100/70 transition-colors";
-                tr.innerHTML = `
-                    <td class="py-3 px-4 font-mono font-bold text-xs text-brand-700">${b.code}</td>
-                    <td class="py-3 px-4 font-bold text-gray-800">${b.name}</td>
-                    <td class="py-3 px-4 text-xs font-semibold text-gray-600">${b.type}</td>
-                    <td class="py-3 px-4 text-xs text-gray-600">${b.address || '—'} <br><span class="text-gray-400">${b.contact || ''}</span></td>
-                    <td class="py-3 px-4 text-xs">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded font-bold text-[10px] uppercase ${b.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">
-                            ${b.status}
-                        </span>
-                    </td>
-                    <td class="py-3 px-4 font-bold text-right text-rose-600">₱${totalBranchExp.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
-                    <td class="py-3 px-4 text-center action-column space-x-1">
-                        <button onclick="openBranchModal('${b.id}')" class="text-gray-400 hover:text-brand-600 p-1"><i class="fa-regular fa-pen-to-square"></i></button>
-                        <button onclick="deleteBranch('${b.id}')" class="text-gray-400 hover:text-rose-600 p-1"><i class="fa-regular fa-trash-can"></i></button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // Main UI Update Pipeline
-        function updateUI() {
-            updateUserHeaderBadge();
-            populateDropdowns();
-            renderTable();
-            calculateStats();
-            updateCharts();
+            monthlyCap = Math.max(0, parseFloat(val) || 0);
+            saveData();
+            updateBudgetProgress(getActiveTransactions());
+            showToast(`Monthly budget cap updated to ${formatCurrency(monthlyCap)}`, "info");
         }
 
         function getActiveTransactions() {
@@ -1441,430 +2274,492 @@
             return transactions.filter(t => t.branchId === activeBranchId);
         }
 
-        function calculateStats() {
-            const activeTx = getActiveTransactions();
-            const incomeTx = activeTx.filter(t => t.type === 'INCOME');
-            const expenseTx = activeTx.filter(t => t.type === 'EXPENSE');
-
-            const totalInc = incomeTx.reduce((sum, t) => sum + t.amount, 0);
-            const totalExp = expenseTx.reduce((sum, t) => sum + t.amount, 0);
-            const netVal = totalInc - totalExp;
-
-            document.getElementById('totalIncome').textContent = `₱${totalInc.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-            document.getElementById('incomeCount').textContent = `${incomeTx.length} income record${incomeTx.length !== 1 ? 's' : ''}`;
-
-            document.getElementById('totalExpenses').textContent = `₱${totalExp.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-            document.getElementById('expenseCount').textContent = `${expenseTx.length} expense record${expenseTx.length !== 1 ? 's' : ''}`;
-
-            const netElem = document.getElementById('netBalance');
-            netElem.textContent = `₱${netVal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-            netElem.className = `text-2xl sm:text-3xl font-extrabold ${netVal >= 0 ? 'text-brand-700' : 'text-rose-600'}`;
-
-            const rate = totalInc > 0 ? ((totalInc - totalExp) / totalInc * 100).toFixed(1) : 0;
-            document.getElementById('savingsRate').textContent = `Savings Rate: ${rate}%`;
-
-            // Budget Cap Progress Calculations
-            const now = new Date();
-            const currentMonthExp = activeTx
-                .filter(t => t.type === 'EXPENSE' && new Date(t.date).getMonth() === now.getMonth() && new Date(t.date).getFullYear() === now.getFullYear())
-                .reduce((s, t) => s + t.amount, 0);
-
-            const statusTxt = document.getElementById('budgetStatusText');
-            const pctTxt = document.getElementById('budgetPercentage');
-            const pBar = document.getElementById('budgetProgressBar');
-            const alertBanner = document.getElementById('budgetAlertBanner');
-
-            statusTxt.textContent = `Spent: ₱${currentMonthExp.toLocaleString('en-PH', { minimumFractionDigits: 2 })} / ₱${monthlyCap.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-
-            const pct = monthlyCap > 0 ? Math.min(Math.round((currentMonthExp / monthlyCap) * 100), 100) : 0;
-            pctTxt.textContent = `${pct}% used`;
-            pBar.style.width = `${pct}%`;
-
-            if (pct >= 100) {
-                pBar.className = "h-full bg-rose-600 rounded-full transition-all duration-500";
-                alertBanner.className = "text-xs px-3 py-2 rounded-xl flex items-center space-x-2 bg-rose-100 text-rose-800 border border-rose-200";
-                document.getElementById('budgetAlertText').textContent = "Warning: Monthly budget limit exceeded!";
-                alertBanner.classList.remove('hidden');
-            } else if (pct >= 80) {
-                pBar.className = "h-full bg-mango-500 rounded-full transition-all duration-500";
-                alertBanner.className = "text-xs px-3 py-2 rounded-xl flex items-center space-x-2 bg-amber-100 text-amber-800 border border-amber-200";
-                document.getElementById('budgetAlertText').textContent = "Notice: Approaching monthly budget limit (80%+).";
-                alertBanner.classList.remove('hidden');
-            } else {
-                pBar.className = "h-full bg-brand-600 rounded-full transition-all duration-500";
-                alertBanner.classList.add('hidden');
-            }
-        }
-
-        function updateBudgetCap(val) {
-            monthlyCap = parseFloat(val) || 0;
-            saveData();
-            calculateStats();
-            showToast("Monthly budget cap updated.");
-        }
-
         function applyFilters() {
+            const typeFilter = document.getElementById('filterType').value;
+            const catFilter = document.getElementById('filterCategory').value;
+            const bankFilter = document.getElementById('filterBankAccount') ? document.getElementById('filterBankAccount').value : 'ALL';
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const startDate = document.getElementById('filterStartDate').value;
+            const endDate = document.getElementById('filterEndDate').value;
+
+            const branchTx = getActiveTransactions();
+
+            filteredTransactions = branchTx.filter(tx => {
+                const matchType = typeFilter === 'ALL' || tx.type === typeFilter;
+                const matchCat = catFilter === 'ALL' || tx.category === catFilter;
+                const matchBank = bankFilter === 'ALL' || tx.bankAccountId === bankFilter;
+
+                const supplierObj = tx.supplierId ? suppliers.find(s => s.id === tx.supplierId) : null;
+                const supplierName = supplierObj ? supplierObj.name.toLowerCase() : '';
+                const itemsText = Array.isArray(tx.lineItems) ? tx.lineItems.map(l => l.name).join(' ').toLowerCase() : '';
+                const bankLabel = getBankAccountLabel(tx.bankAccountId, tx.paymentMethod).toLowerCase();
+
+                const matchSearch = !searchQuery ||
+                    (tx.notes && tx.notes.toLowerCase().includes(searchQuery)) ||
+                    tx.category.toLowerCase().includes(searchQuery) ||
+                    tx.paymentMethod.toLowerCase().includes(searchQuery) ||
+                    bankLabel.includes(searchQuery) ||
+                    supplierName.includes(searchQuery) ||
+                    itemsText.includes(searchQuery) ||
+                    (tx.createdByName && tx.createdByName.toLowerCase().includes(searchQuery));
+
+                let matchDate = true;
+                if (startDate && tx.date < startDate) matchDate = false;
+                if (endDate && tx.date > endDate) matchDate = false;
+
+                return matchType && matchCat && matchBank && matchSearch && matchDate;
+            });
+
             renderTable();
         }
 
         function resetFilters() {
             document.getElementById('filterType').value = 'ALL';
             document.getElementById('filterCategory').value = 'ALL';
+            if (document.getElementById('filterBankAccount')) document.getElementById('filterBankAccount').value = 'ALL';
             document.getElementById('searchInput').value = '';
             document.getElementById('filterStartDate').value = '';
             document.getElementById('filterEndDate').value = '';
-            renderTable();
+            applyFilters();
+            showToast("Filters reset", "info");
+        }
+
+        function updateUI() {
+            updateUserHeaderBadge();
+            populateDropdowns();
+            const activeTx = getActiveTransactions();
+            calculateStats(activeTx);
+            updateBudgetProgress(activeTx);
+            applyFilters();
+            updateCharts(activeTx);
+            renderBankAccountsTab();
+            renderBranchesTable();
+            renderProductsTable();
+            renderSuppliersTable();
+            renderCategoriesView();
+        }
+
+        function calculateStats(branchTx) {
+            const incomeTx = branchTx.filter(t => t.type === 'INCOME');
+            const expenseTx = branchTx.filter(t => t.type === 'EXPENSE');
+
+            const totalIncome = incomeTx.reduce((acc, t) => acc + (parseFloat(t.amount) || 0), 0);
+            const totalExpenses = expenseTx.reduce((acc, t) => acc + (parseFloat(t.amount) || 0), 0);
+            const netBalance = totalIncome - totalExpenses;
+
+            document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('incomeCount').textContent = `${incomeTx.length} income ${incomeTx.length === 1 ? 'record' : 'records'}`;
+
+            document.getElementById('totalExpenses').textContent = formatCurrency(totalExpenses);
+            document.getElementById('expenseCount').textContent = `${expenseTx.length} expense ${expenseTx.length === 1 ? 'record' : 'records'}`;
+
+            const netEl = document.getElementById('netBalance');
+            netEl.textContent = formatCurrency(netBalance);
+            netEl.className = `text-2xl sm:text-3xl font-extrabold ${netBalance < 0 ? 'text-guava-600' : 'text-brand-700'}`;
+
+            const savingsRateEl = document.getElementById('savingsRate');
+            if (totalIncome > 0) {
+                const rate = ((netBalance / totalIncome) * 100).toFixed(1);
+                savingsRateEl.textContent = `Savings Rate: ${rate}%`;
+                savingsRateEl.className = `text-xs font-medium mt-1 ${rate >= 0 ? 'text-emerald-600' : 'text-guava-600'}`;
+            } else {
+                savingsRateEl.textContent = `Savings Rate: 0%`;
+                savingsRateEl.className = "text-xs font-medium mt-1 text-gray-500";
+            }
+
+            // Liquidity across bank accounts in active branch scope
+            const visibleAccounts = bankAccounts.filter(acc =>
+                activeBranchId === 'ALL' || acc.branchId === 'ALL' || acc.branchId === activeBranchId
+            );
+            const liquidity = visibleAccounts.reduce((sum, acc) => sum + getBankAccountStats(acc).currentBalance, 0);
+            const activeBankCount = visibleAccounts.filter(a => a.status === 'ACTIVE').length;
+
+            const liqEl = document.getElementById('totalBankLiquidity');
+            const liqSubEl = document.getElementById('bankLiquiditySubtitle');
+            if (liqEl) {
+                liqEl.textContent = formatCurrency(liquidity);
+                liqEl.className = `text-2xl sm:text-3xl font-extrabold ${liquidity < 0 ? 'text-guava-600' : 'text-mango-600'}`;
+            }
+            if (liqSubEl) {
+                liqSubEl.textContent = `${activeBankCount} active ${activeBankCount === 1 ? 'account' : 'accounts'}`;
+            }
+        }
+
+        function updateBudgetProgress(branchTx) {
+            const now = new Date();
+            const currentMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            const currentMonthExpenses = branchTx
+                .filter(t => t.type === 'EXPENSE' && t.date.startsWith(currentMonthPrefix))
+                .reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+
+            const bar = document.getElementById('budgetProgressBar');
+            const statusText = document.getElementById('budgetStatusText');
+            const pctText = document.getElementById('budgetPercentage');
+            const alertBanner = document.getElementById('budgetAlertBanner');
+            const alertIcon = document.getElementById('budgetAlertIcon');
+            const alertText = document.getElementById('budgetAlertText');
+
+            if (monthlyCap <= 0) {
+                bar.style.width = '0%';
+                statusText.textContent = `Spent: ${formatCurrency(currentMonthExpenses)} (No Budget Cap Set)`;
+                pctText.textContent = '0% used';
+                alertBanner.classList.add('hidden');
+                return;
+            }
+
+            const ratio = (currentMonthExpenses / monthlyCap) * 100;
+            const visualWidth = Math.min(100, ratio);
+            bar.style.width = `${visualWidth}%`;
+
+            statusText.textContent = `Spent: ${formatCurrency(currentMonthExpenses)} / ${formatCurrency(monthlyCap)}`;
+            pctText.textContent = `${ratio.toFixed(1)}% used`;
+
+            alertBanner.classList.remove('hidden', 'bg-amber-50', 'text-amber-800', 'border', 'border-amber-200', 'bg-guava-400/20', 'text-guava-700', 'border-guava-400');
+
+            if (ratio >= 100) {
+                bar.className = "h-full bg-guava-600 rounded-full transition-all duration-500";
+                pctText.className = "text-guava-600 font-bold";
+                alertBanner.classList.add('bg-guava-400/20', 'text-guava-700', 'border', 'border-guava-400');
+                alertIcon.className = "fa-solid fa-triangle-exclamation text-guava-600";
+                alertText.textContent = `Budget Cap Exceeded! Over budget by ${formatCurrency(currentMonthExpenses - monthlyCap)}.`;
+            } else if (ratio >= 80) {
+                bar.className = "h-full bg-mango-500 rounded-full transition-all duration-500";
+                pctText.className = "text-mango-600 font-bold";
+                alertBanner.classList.add('bg-banana-300/40', 'text-brand-800', 'border', 'border-banana-400');
+                alertIcon.className = "fa-solid fa-circle-exclamation text-mango-600";
+                alertText.textContent = `Warning: You have used ${ratio.toFixed(1)}% of your monthly budget cap.`;
+            } else {
+                bar.className = "h-full bg-brand-600 rounded-full transition-all duration-500";
+                pctText.className = "text-brand-700 font-bold";
+                alertBanner.classList.add('hidden');
+            }
         }
 
         function renderTable() {
             const tbody = document.getElementById('expenseTableBody');
             const emptyState = document.getElementById('emptyState');
-            if (!tbody) return;
+            const countEl = document.getElementById('filteredCount');
+
+            if (!tbody || !emptyState || !countEl) return;
 
             tbody.innerHTML = '';
-            let list = getActiveTransactions();
 
-            const fType = document.getElementById('filterType').value;
-            const fCat = document.getElementById('filterCategory').value;
-            const search = document.getElementById('searchInput').value.toLowerCase().trim();
-            const sDate = document.getElementById('filterStartDate').value;
-            const eDate = document.getElementById('filterEndDate').value;
-
-            if (fType !== 'ALL') list = list.filter(t => t.type === fType);
-            if (fCat !== 'ALL') list = list.filter(t => t.category === fCat);
-            if (sDate) list = list.filter(t => t.date >= sDate);
-            if (eDate) list = list.filter(t => t.date <= eDate);
-            if (search) {
-                list = list.filter(t => 
-                    (t.notes && t.notes.toLowerCase().includes(search)) ||
-                    (t.category && t.category.toLowerCase().includes(search)) ||
-                    (t.paymentMethod && t.paymentMethod.toLowerCase().includes(search)) ||
-                    (t.items && t.items.some(i => i.name.toLowerCase().includes(search)))
-                );
-            }
-
-            filteredTransactions = list;
-
-            if (list.length === 0) {
-                if (emptyState) emptyState.classList.remove('hidden');
-                document.getElementById('filteredCount').textContent = `Showing 0 entries`;
+            if (filteredTransactions.length === 0) {
+                emptyState.classList.remove('hidden');
+                countEl.textContent = `Showing 0 entries`;
                 return;
             }
 
-            if (emptyState) emptyState.classList.add('hidden');
-            document.getElementById('filteredCount').textContent = `Showing ${list.length} entry${list.length > 1 ? 's' : ''}`;
+            emptyState.classList.add('hidden');
+            countEl.textContent = `Showing ${filteredTransactions.length} ${filteredTransactions.length === 1 ? 'entry' : 'entries'}`;
 
-            list.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(tx => {
+            filteredTransactions.forEach(tx => {
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-cream-100/60 transition-colors";
+                tr.className = 'hover:bg-cream-50 transition-colors group';
+
+                const isIncome = tx.type === 'INCOME';
+                const amountClass = isIncome ? 'text-emerald-600' : 'text-guava-600';
+                const sign = isIncome ? '+' : '-';
 
                 const brObj = branches.find(b => b.id === tx.branchId);
-                const suppObj = suppliers.find(s => s.id === tx.supplierId);
-                const badgeColor = categoryColors[tx.category] || '#B6B644';
+                const brCode = brObj ? `<span class="px-1.5 py-0.5 rounded bg-brand-100 text-brand-800 text-[10px] font-bold">${brObj.code}</span>` : '<span class="text-xs text-gray-400">-</span>';
 
-                const itemsText = tx.items && tx.items.length > 0 
-                    ? tx.items.map(i => `<span class="inline-block bg-cream-200 border border-cream-300 rounded px-1.5 py-0.5 text-[11px] font-semibold text-gray-800 mr-1 mb-1">${i.name} (x${i.qty} @ ₱${i.price})</span>`).join('')
-                    : `<span class="text-gray-600">${tx.notes || '—'}</span>`;
+                const color = categoryColors[tx.category] || '#B6B644';
+                const catBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-white shadow-sm" style="background-color: ${color};">${tx.category}</span>`;
+
+                const supplierObj = tx.supplierId ? suppliers.find(s => s.id === tx.supplierId) : null;
+                let detailsHtml = '';
+
+                if (Array.isArray(tx.lineItems) && tx.lineItems.length > 0) {
+                    const lineList = tx.lineItems.map(item =>
+                        `<li class="text-xs text-gray-700 flex justify-between"><span>• ${item.name} (x${item.qty})</span><span class="font-medium ml-2">${formatCurrency(item.total)}</span></li>`
+                    ).join('');
+                    detailsHtml = `<ul class="space-y-0.5 mb-1">${lineList}</ul>`;
+                }
+
+                if (supplierObj) {
+                    detailsHtml += `<div class="text-[11px] font-semibold text-brand-700"><i class="fa-solid fa-truck-field mr-1"></i>${supplierObj.name}</div>`;
+                }
+                if (tx.notes) {
+                    detailsHtml += `<div class="text-xs text-gray-500 mt-0.5">${tx.notes}</div>`;
+                }
+                if (!detailsHtml) {
+                    detailsHtml = `<span class="text-gray-400 italic text-xs">Standard entry</span>`;
+                }
+
+                const accountDisplay = getBankAccountLabel(tx.bankAccountId, tx.paymentMethod);
 
                 tr.innerHTML = `
-                    <td class="py-3 px-4 font-medium text-xs whitespace-nowrap text-gray-700">${tx.date}</td>
-                    <td class="py-3 px-4 text-xs font-mono font-bold text-brand-700">${brObj ? brObj.code : 'MAIN'}</td>
-                    <td class="py-3 px-4 text-xs">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-md font-bold text-[10px] uppercase ${tx.type === 'INCOME' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                    <td class="py-3.5 px-4 text-xs font-medium text-gray-700 whitespace-nowrap">${formatDate(tx.date)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${brCode}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isIncome ? 'bg-emerald-100 text-emerald-700' : 'bg-guava-400/25 text-guava-700'}">
                             ${tx.type}
                         </span>
                     </td>
-                    <td class="py-3 px-4 text-xs">
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-white" style="background-color: ${badgeColor}">
-                            ${tx.category}
+                    <td class="py-3.5 px-4 whitespace-nowrap">${catBadge}</td>
+                    <td class="py-3.5 px-4 max-w-xs">${detailsHtml}</td>
+                    <td class="py-3.5 px-4 text-xs text-gray-700 font-semibold">
+                        <span class="inline-flex items-center space-x-1.5">
+                            <i class="fa-solid fa-landmark text-brand-600 text-[11px]"></i>
+                            <span>${accountDisplay}</span>
                         </span>
                     </td>
-                    <td class="py-3 px-4 text-xs max-w-xs">
-                        <div class="flex flex-col">
-                            <div>${itemsText}</div>
-                            ${suppObj ? `<span class="text-[10px] text-brand-700 font-bold mt-0.5"><i class="fa-solid fa-truck-field"></i> ${suppObj.name}</span>` : ''}
-                        </div>
+                    <td class="py-3.5 px-4 text-xs text-gray-600 whitespace-nowrap">
+                        <div class="font-semibold text-gray-800">${tx.createdByName || 'System'}</div>
+                        ${tx.createdByRole ? `<div class="text-[10px] text-gray-400 uppercase">${tx.createdByRole}</div>` : ''}
                     </td>
-                    <td class="py-3 px-4 text-xs text-gray-700">
-                        <span class="flex items-center space-x-1.5">
-                            <i class="fa-solid ${paymentIcons[tx.paymentMethod] || 'fa-credit-card'}"></i>
-                            <span>${tx.paymentMethod}</span>
-                        </span>
-                    </td>
-                    <td class="py-3 px-4 text-xs font-medium text-gray-700 whitespace-nowrap">
-                        <span class="inline-flex items-center space-x-1 bg-cream-100 border border-cream-300 px-2 py-0.5 rounded-md text-[11px]">
-                            <i class="fa-regular fa-user text-brand-700"></i>
-                            <span>${tx.createdByName || 'Admin User'}</span>
-                        </span>
-                    </td>
-                    <td class="py-3 px-4 font-bold text-right text-xs ${tx.type === 'INCOME' ? 'text-emerald-700' : 'text-rose-700'}">
-                        ${tx.type === 'INCOME' ? '+' : '-'}₱${tx.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
-                    </td>
-                    <td class="py-3 px-4 text-center action-column space-x-1">
-                        <button onclick="openEditModal('${tx.id}')" class="text-gray-400 hover:text-brand-600 p-1"><i class="fa-regular fa-pen-to-square"></i></button>
-                        <button onclick="deleteTransaction('${tx.id}')" class="text-gray-400 hover:text-rose-600 p-1"><i class="fa-regular fa-trash-can"></i></button>
+                    <td class="py-3.5 px-4 text-sm font-extrabold text-right whitespace-nowrap ${amountClass}">${sign}${formatCurrency(tx.amount)}</td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap action-column">
+                        <button onclick="openEditModal('${tx.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 rounded-lg hover:bg-cream-100 transition-colors" title="Edit Entry">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        ${hasPermission('delete_tx') ? `
+                            <button onclick="deleteTransaction('${tx.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 rounded-lg hover:bg-cream-100 transition-colors ml-1" title="Delete Entry">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        ` : ''}
                     </td>
                 `;
+
                 tbody.appendChild(tr);
             });
         }
 
-        // Dynamic Line Item Builder Logic inside Modal
-        function addTransactionLineItem(prodId = '', name = '', qty = 1, price = 0) {
-            transactionLineItems.push({ id: 'item_' + Date.now() + Math.random().toString(36).substr(2, 4), productId: prodId, name, qty, price });
-            renderTransactionLineItems();
-        }
-
-        function removeTransactionLineItem(idx) {
-            transactionLineItems.splice(idx, 1);
-            renderTransactionLineItems();
-            recalculateLineTotal();
-        }
-
-        function updateLineItemField(idx, field, val) {
-            if (field === 'productId') {
-                const prod = products.find(p => p.id === val);
-                if (prod) {
-                    transactionLineItems[idx].productId = prod.id;
-                    transactionLineItems[idx].name = prod.name;
-                    transactionLineItems[idx].price = prod.price;
-                }
-            } else if (field === 'name') {
-                transactionLineItems[idx].name = val;
-            } else if (field === 'qty') {
-                transactionLineItems[idx].qty = parseFloat(val) || 0;
-            } else if (field === 'price') {
-                transactionLineItems[idx].price = parseFloat(val) || 0;
-            }
-            renderTransactionLineItems();
-            recalculateLineTotal();
-        }
-
-        function renderTransactionLineItems() {
-            const tbody = document.getElementById('lineItemsTbody');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-
-            const prodOpts = '<option value="">-- Custom Item --</option>' + products.map(p => `<option value="${p.id}">${p.sku} - ${p.name} (₱${p.price})</option>`).join('');
-
-            transactionLineItems.forEach((item, idx) => {
-                const lineTot = (item.qty * item.price).toFixed(2);
-                const tr = document.createElement('tr');
-                tr.className = "border-b border-cream-200";
-                tr.innerHTML = `
-                    <td class="py-1 px-1">
-                        <select onchange="updateLineItemField(${idx}, 'productId', this.value)" class="w-full text-xs p-1 bg-white border border-gray-300 rounded mb-1">
-                            ${prodOpts}
-                        </select>
-                        <input type="text" value="${item.name}" placeholder="Item description" onchange="updateLineItemField(${idx}, 'name', this.value)" class="w-full text-xs p-1 bg-white border border-gray-300 rounded">
-                    </td>
-                    <td class="py-1 px-1">
-                        <input type="number" min="1" step="1" value="${item.qty}" onchange="updateLineItemField(${idx}, 'qty', this.value)" class="w-full text-xs p-1 text-center bg-white border border-gray-300 rounded font-semibold">
-                    </td>
-                    <td class="py-1 px-1">
-                        <input type="number" min="0" step="0.01" value="${item.price}" onchange="updateLineItemField(${idx}, 'price', this.value)" class="w-full text-xs p-1 text-right bg-white border border-gray-300 rounded">
-                    </td>
-                    <td class="py-1 px-1 text-right font-bold text-gray-800">
-                        ₱${lineTot}
-                    </td>
-                    <td class="py-1 px-1 text-center">
-                        <button type="button" onclick="removeTransactionLineItem(${idx})" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-xmark"></i></button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-
-                // Set selected product if applicable
-                const selectEl = tr.querySelector('select');
-                if (selectEl && item.productId) selectEl.value = item.productId;
-            });
-        }
-
-        function recalculateLineTotal() {
-            const grandTotal = transactionLineItems.reduce((sum, item) => sum + (item.qty * item.price), 0);
-            if (grandTotal > 0) {
-                document.getElementById('amount').value = grandTotal.toFixed(2);
-            }
-        }
-
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            const currentUser = getCurrentUser();
-            const editingId = document.getElementById('editingId').value;
-            const branchId = document.getElementById('entryBranchId').value;
-            const amount = parseFloat(document.getElementById('amount').value);
-            const category = document.getElementById('category').value;
-            const paymentMethod = document.getElementById('paymentMethod').value;
-            const date = document.getElementById('date').value;
-            const notes = document.getElementById('notes').value.trim() || '—';
-            const supplierId = document.getElementById('entrySupplierId').value || null;
-
-            if (editingId) {
-                const idx = transactions.findIndex(t => t.id === editingId);
-                if (idx !== -1) {
-                    const existing = transactions[idx];
-                    if (currentUser.role === 'STAFF' && existing.createdById && existing.createdById !== currentUser.id) {
-                        showToast("Staff can only edit entries they created.", "error");
-                        return;
+        // Charts Initialization & Rendering
+        function initCharts() {
+            const catCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(catCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 10, font: { size: 11, family: 'Calibri' }, color: '#383818' }
+                        }
                     }
-                    transactions[idx] = {
-                        ...existing,
-                        id: editingId,
-                        branchId,
-                        type: currentFormType,
-                        amount,
-                        category,
-                        paymentMethod,
-                        date,
-                        notes,
-                        supplierId,
-                        items: transactionLineItems,
-                        updatedById: currentUser.id,
-                        updatedByName: currentUser.name
-                    };
                 }
-            } else {
-                transactions.push({
-                    id: 'tx_' + Date.now(),
-                    branchId,
-                    type: currentFormType,
-                    amount,
-                    category,
-                    paymentMethod,
-                    date,
-                    notes,
-                    supplierId,
-                    items: transactionLineItems,
-                    createdById: currentUser.id,
-                    createdByName: currentUser.name
-                });
-            }
+            });
 
-            saveData();
-            closeModal('recordModal');
-            updateUI();
-            showToast("Transaction record saved!", "success");
+            const brCtx = document.getElementById('branchComparisonChart').getContext('2d');
+            branchComparisonChart = new Chart(brCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Income (₱)', data: [], backgroundColor: '#B6B644', borderRadius: 6 },
+                        { label: 'Expenses (₱)', data: [], backgroundColor: '#F0816D', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Calibri' }, color: '#383818' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Calibri' }, color: '#383818' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { boxWidth: 10, font: { size: 11, family: 'Calibri' }, color: '#383818' }
+                        }
+                    }
+                }
+            });
         }
 
-        function deleteTransaction(id) {
-            const currentUser = getCurrentUser();
-            const tx = transactions.find(t => t.id === id);
-            if (currentUser.role === 'STAFF' && tx && tx.createdById !== currentUser.id) {
-                showToast("Staff can only delete their own entries.", "error");
+        function updateCharts(branchTx) {
+            const expenseTx = branchTx.filter(t => t.type === 'EXPENSE');
+            const noCatOverlay = document.getElementById('noCatChartData');
+
+            if (expenseTx.length === 0) {
+                categoryChart.data.labels = [];
+                categoryChart.data.datasets[0].data = [];
+                categoryChart.update();
+                noCatOverlay.classList.remove('hidden');
+            } else {
+                noCatOverlay.classList.add('hidden');
+                const catMap = {};
+                expenseTx.forEach(t => {
+                    catMap[t.category] = (catMap[t.category] || 0) + (parseFloat(t.amount) || 0);
+                });
+                const labels = Object.keys(catMap);
+                const data = Object.values(catMap);
+                const bgColors = labels.map(l => categoryColors[l] || '#B6B644');
+
+                categoryChart.data.labels = labels;
+                categoryChart.data.datasets[0].data = data;
+                categoryChart.data.datasets[0].backgroundColor = bgColors;
+                categoryChart.update();
+            }
+
+            const noBranchOverlay = document.getElementById('noBranchChartData');
+            const targetBranches = activeBranchId === 'ALL' ? branches : branches.filter(b => b.id === activeBranchId);
+
+            if (targetBranches.length === 0 || transactions.length === 0) {
+                branchComparisonChart.data.labels = [];
+                branchComparisonChart.data.datasets[0].data = [];
+                branchComparisonChart.data.datasets[1].data = [];
+                branchComparisonChart.update();
+                noBranchOverlay.classList.remove('hidden');
+            } else {
+                noBranchOverlay.classList.add('hidden');
+                const labels = targetBranches.map(b => `${b.code}`);
+                const incomeData = targetBranches.map(b =>
+                    transactions.filter(t => t.branchId === b.id && t.type === 'INCOME')
+                        .reduce((s, t) => s + (parseFloat(t.amount) || 0), 0)
+                );
+                const expenseData = targetBranches.map(b =>
+                    transactions.filter(t => t.branchId === b.id && t.type === 'EXPENSE')
+                        .reduce((s, t) => s + (parseFloat(t.amount) || 0), 0)
+                );
+
+                branchComparisonChart.data.labels = labels;
+                branchComparisonChart.data.datasets[0].data = incomeData;
+                branchComparisonChart.data.datasets[1].data = expenseData;
+                branchComparisonChart.update();
+            }
+        }
+
+        // Products, Suppliers & Categories Subsystems
+        function openProductModal(id = null) {
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit managing products.", "error");
                 return;
             }
-            if (window.confirm("Delete this transaction entry?")) {
-                transactions = transactions.filter(t => t.id !== id);
-                saveData();
-                updateUI();
-                showToast("Transaction removed.", "info");
-            }
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            const container = modal.querySelector('div');
-            container.classList.remove('scale-100');
-            container.classList.add('scale-95');
-            modal.classList.add('opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 200);
-        }
-
-        // Product Catalog System Logic
-        function openProductModal(pId = null) {
-            populateDropdowns();
-            if (pId) {
-                const p = products.find(x => x.id === pId);
-                if (p) {
-                    document.getElementById('editingProductId').value = p.id;
-                    document.getElementById('prodBranchId').value = p.branchId || branches[0].id;
-                    document.getElementById('prodSku').value = p.sku;
-                    document.getElementById('prodName').value = p.name;
-                    document.getElementById('prodCategory').value = p.category;
-                    document.getElementById('prodUnit').value = p.unit;
-                    document.getElementById('prodPrice').value = p.price;
-                    document.getElementById('prodSupplierId').value = p.supplierId || '';
-                }
+            const form = document.getElementById('productForm');
+            form.reset();
+            if (id) {
+                const p = products.find(x => x.id === id);
+                if (!p) return;
+                document.getElementById('productModalTitle').textContent = 'Edit Catalog Item';
+                document.getElementById('editingProductId').value = p.id;
+                document.getElementById('prodBranchId').value = p.branchId || 'ALL';
+                document.getElementById('prodSku').value = p.sku;
+                document.getElementById('prodName').value = p.name;
+                document.getElementById('prodUnit').value = p.unit;
+                document.getElementById('prodCategory').value = p.category;
+                document.getElementById('prodPrice').value = p.price;
+                document.getElementById('prodSupplierId').value = p.supplierId || '';
             } else {
-                document.getElementById('productForm').reset();
+                document.getElementById('productModalTitle').textContent = 'Add Catalog Item';
                 document.getElementById('editingProductId').value = '';
-                if (activeBranchId !== 'ALL') document.getElementById('prodBranchId').value = activeBranchId;
+                document.getElementById('prodBranchId').value = activeBranchId;
             }
             openModal('productModal');
         }
 
         function handleProductSubmit(e) {
             e.preventDefault();
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit saving products.", "error");
+                return;
+            }
             const id = document.getElementById('editingProductId').value;
             const branchId = document.getElementById('prodBranchId').value;
-            const sku = document.getElementById('prodSku').value.toUpperCase();
-            const name = document.getElementById('prodName').value;
+            const sku = document.getElementById('prodSku').value.trim();
+            const name = document.getElementById('prodName').value.trim();
+            const unit = document.getElementById('prodUnit').value.trim();
             const category = document.getElementById('prodCategory').value;
-            const unit = document.getElementById('prodUnit').value;
             const price = parseFloat(document.getElementById('prodPrice').value) || 0;
-            const supplierId = document.getElementById('prodSupplierId').value || null;
+            const supplierId = document.getElementById('prodSupplierId').value;
+
+            if (!sku || !name) return;
 
             if (id) {
-                const idx = products.findIndex(p => p.id === id);
-                if (idx !== -1) products[idx] = { id, branchId, sku, name, category, unit, price, supplierId };
+                const idx = products.findIndex(x => x.id === id);
+                if (idx !== -1) {
+                    products[idx] = { ...products[idx], branchId, sku, name, unit, category, price, supplierId: supplierId || null };
+                    showToast("Product updated.", "success");
+                }
             } else {
-                products.push({ id: 'p_' + Date.now(), branchId, sku, name, category, unit, price, supplierId });
+                products.push({ id: 'prod_' + Date.now(), branchId, sku, name, unit, category, price, supplierId: supplierId || null });
+                showToast("Product added to catalog.", "success");
             }
-
             saveData();
             closeModal('productModal');
-            renderProductsTable();
-            showToast("Product saved!", "success");
+            updateUI();
         }
 
         function deleteProduct(id) {
+            if (!hasPermission('delete_tx')) {
+                showToast("Your role does not permit deleting products.", "error");
+                return;
+            }
             products = products.filter(p => p.id !== id);
             saveData();
-            renderProductsTable();
+            updateUI();
             showToast("Product deleted.", "info");
         }
 
         function renderProductsTable() {
             const tbody = document.getElementById('productsTableBody');
             if (!tbody) return;
-            tbody.innerHTML = '';
+            const list = activeBranchId === 'ALL' ? products : products.filter(p => p.branchId === 'ALL' || p.branchId === activeBranchId);
 
-            let list = activeBranchId === 'ALL' ? products : products.filter(p => p.branchId === activeBranchId);
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-gray-400">No catalog products available. Click "+ Add New Item" to start.</td></tr>`;
+                return;
+            }
 
-            list.forEach(p => {
-                const brObj = branches.find(b => b.id === p.branchId);
-                const suppObj = suppliers.find(s => s.id === p.supplierId);
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-cream-100/70 transition-colors";
-                tr.innerHTML = `
-                    <td class="py-3 px-4 font-mono font-bold text-xs text-brand-700">${p.sku}</td>
-                    <td class="py-3 px-4 text-xs font-semibold text-gray-600">${brObj ? brObj.code : 'MAIN'}</td>
-                    <td class="py-3 px-4 font-bold text-gray-800">${p.name} <span class="text-xs text-gray-400">(${p.unit})</span></td>
-                    <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded bg-cream-200 text-gray-700 font-semibold">${p.category}</span></td>
-                    <td class="py-3 px-4 text-xs text-gray-600">${suppObj ? suppObj.name : '—'}</td>
-                    <td class="py-3 px-4 font-bold text-right text-gray-900">₱${p.price.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
-                    <td class="py-3 px-4 text-center action-column space-x-1">
-                        <button onclick="openProductModal('${p.id}')" class="text-gray-400 hover:text-brand-600 p-1"><i class="fa-regular fa-pen-to-square"></i></button>
-                        <button onclick="deleteProduct('${p.id}')" class="text-gray-400 hover:text-rose-600 p-1"><i class="fa-regular fa-trash-can"></i></button>
-                    </td>
+            tbody.innerHTML = list.map(p => {
+                const sup = suppliers.find(s => s.id === p.supplierId);
+                const br = branches.find(b => b.id === p.branchId);
+                return `
+                    <tr class="hover:bg-cream-50">
+                        <td class="py-3 px-4 font-bold text-xs text-brand-700">${p.sku}</td>
+                        <td class="py-3 px-4 text-xs font-medium text-gray-600">${p.branchId === 'ALL' ? 'All Branches' : (br ? br.code : '-')}</td>
+                        <td class="py-3 px-4 font-semibold text-gray-800">${p.name} <span class="text-xs text-gray-400">(${p.unit})</span></td>
+                        <td class="py-3 px-4 text-xs"><span class="px-2 py-0.5 rounded-full text-white font-medium" style="background:${categoryColors[p.category] || '#B6B644'}">${p.category}</span></td>
+                        <td class="py-3 px-4 text-xs text-gray-600">${sup ? sup.name : '<span class="text-gray-400">Open Market</span>'}</td>
+                        <td class="py-3 px-4 font-bold text-right text-gray-900">${formatCurrency(p.price)}</td>
+                        <td class="py-3 px-4 text-center action-column">
+                            <button onclick="openProductModal('${p.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs"><i class="fa-regular fa-pen-to-square"></i></button>
+                            ${hasPermission('delete_tx') ? `
+                                <button onclick="deleteProduct('${p.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs"><i class="fa-regular fa-trash-can"></i></button>
+                            ` : ''}
+                        </td>
+                    </tr>
                 `;
-                tbody.appendChild(tr);
-            });
+            }).join('');
         }
 
-        // Supplier Subsystem Logic
-        function openSupplierModal(sId = null) {
-            if (sId) {
-                const s = suppliers.find(x => x.id === sId);
-                if (s) {
-                    document.getElementById('editingSupplierId').value = s.id;
-                    document.getElementById('suppName').value = s.name;
-                    document.getElementById('suppContact').value = s.contact || '';
-                    document.getElementById('suppTerms').value = s.terms || 'COD / Instant';
-                    document.getElementById('suppPhone').value = s.phone || '';
-                    document.getElementById('suppEmail').value = s.email || '';
-                }
+        function openSupplierModal(id = null) {
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit managing suppliers.", "error");
+                return;
+            }
+            const form = document.getElementById('supplierForm');
+            form.reset();
+            if (id) {
+                const s = suppliers.find(x => x.id === id);
+                if (!s) return;
+                document.getElementById('supplierModalTitle').textContent = 'Edit Supplier';
+                document.getElementById('editingSupplierId').value = s.id;
+                document.getElementById('suppName').value = s.name;
+                document.getElementById('suppContact').value = s.contact || '';
+                document.getElementById('suppTerms').value = s.terms || 'COD / Instant';
+                document.getElementById('suppPhone').value = s.phone || '';
+                document.getElementById('suppEmail').value = s.email || '';
             } else {
-                document.getElementById('supplierForm').reset();
+                document.getElementById('supplierModalTitle').textContent = 'Add Supplier';
                 document.getElementById('editingSupplierId').value = '';
             }
             openModal('supplierModal');
@@ -1872,281 +2767,242 @@
 
         function handleSupplierSubmit(e) {
             e.preventDefault();
+            if (!hasPermission('edit_own_tx')) {
+                showToast("Your role does not permit saving suppliers.", "error");
+                return;
+            }
             const id = document.getElementById('editingSupplierId').value;
-            const name = document.getElementById('suppName').value;
-            const contact = document.getElementById('suppContact').value;
+            const name = document.getElementById('suppName').value.trim();
+            const contact = document.getElementById('suppContact').value.trim();
             const terms = document.getElementById('suppTerms').value;
-            const phone = document.getElementById('suppPhone').value;
-            const email = document.getElementById('suppEmail').value;
+            const phone = document.getElementById('suppPhone').value.trim();
+            const email = document.getElementById('suppEmail').value.trim();
+
+            if (!name) return;
 
             if (id) {
-                const idx = suppliers.findIndex(s => s.id === id);
-                if (idx !== -1) suppliers[idx] = { id, name, contact, terms, phone, email };
+                const idx = suppliers.findIndex(x => x.id === id);
+                if (idx !== -1) {
+                    suppliers[idx] = { ...suppliers[idx], name, contact, terms, phone, email };
+                    showToast("Supplier updated.", "success");
+                }
             } else {
-                suppliers.push({ id: 's_' + Date.now(), name, contact, terms, phone, email });
+                suppliers.push({ id: 'supp_' + Date.now(), name, contact, terms, phone, email });
+                showToast("Supplier added.", "success");
             }
-
             saveData();
             closeModal('supplierModal');
-            renderSuppliersTable();
-            showToast("Supplier saved!", "success");
+            updateUI();
         }
 
         function deleteSupplier(id) {
+            if (!hasPermission('delete_tx')) {
+                showToast("Your role does not permit deleting suppliers.", "error");
+                return;
+            }
             suppliers = suppliers.filter(s => s.id !== id);
             saveData();
-            renderSuppliersTable();
+            updateUI();
             showToast("Supplier deleted.", "info");
         }
 
         function renderSuppliersTable() {
             const tbody = document.getElementById('suppliersTableBody');
             if (!tbody) return;
-            tbody.innerHTML = '';
-
-            suppliers.forEach(s => {
-                const totalSuppExp = transactions
-                    .filter(t => t.supplierId === s.id && t.type === 'EXPENSE')
-                    .reduce((sum, t) => sum + t.amount, 0);
-
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-cream-100/70 transition-colors";
-                tr.innerHTML = `
-                    <td class="py-3 px-4 font-bold text-gray-800">${s.name}</td>
-                    <td class="py-3 px-4 text-xs text-gray-600">${s.contact || '—'}</td>
-                    <td class="py-3 px-4 text-xs text-gray-600">${s.phone || ''} ${s.email ? `<br><span class="text-gray-400">${s.email}</span>` : ''}</td>
-                    <td class="py-3 px-4 text-xs font-semibold text-gray-700">${s.terms}</td>
-                    <td class="py-3 px-4 font-bold text-right text-rose-600">₱${totalSuppExp.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
-                    <td class="py-3 px-4 text-center action-column space-x-1">
-                        <button onclick="openSupplierModal('${s.id}')" class="text-gray-400 hover:text-brand-600 p-1"><i class="fa-regular fa-pen-to-square"></i></button>
-                        <button onclick="deleteSupplier('${s.id}')" class="text-gray-400 hover:text-rose-600 p-1"><i class="fa-regular fa-trash-can"></i></button>
-                    </td>
+            if (suppliers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-gray-400">No suppliers registered yet. Click "+ Add Supplier" to add vendors.</td></tr>`;
+                return;
+            }
+            const txPool = getActiveTransactions();
+            tbody.innerHTML = suppliers.map(s => {
+                const totalSpend = txPool
+                    .filter(t => t.type === 'EXPENSE' && t.supplierId === s.id)
+                    .reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+                return `
+                    <tr class="hover:bg-cream-50">
+                        <td class="py-3 px-4 font-bold text-gray-800">${s.name}</td>
+                        <td class="py-3 px-4 text-xs text-gray-600">${s.contact || '-'}</td>
+                        <td class="py-3 px-4 text-xs text-gray-600">${s.phone || ''} ${s.email ? `<div>${s.email}</div>` : ''}</td>
+                        <td class="py-3 px-4 text-xs font-medium text-brand-700">${s.terms}</td>
+                        <td class="py-3 px-4 font-bold text-right text-guava-600">${formatCurrency(totalSpend)}</td>
+                        <td class="py-3 px-4 text-center action-column">
+                            <button onclick="openSupplierModal('${s.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs"><i class="fa-regular fa-pen-to-square"></i></button>
+                            ${hasPermission('delete_tx') ? `
+                                <button onclick="deleteSupplier('${s.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs"><i class="fa-regular fa-trash-can"></i></button>
+                            ` : ''}
+                        </td>
+                    </tr>
                 `;
-                tbody.appendChild(tr);
-            });
+            }).join('');
         }
 
-        // Category Subsystem Logic
         function openCategoryModal() {
+            if (!hasPermission('edit_budget')) {
+                showToast("Only Admins and Managers can manage categories.", "error");
+                return;
+            }
             document.getElementById('categoryForm').reset();
             openModal('categoryModal');
         }
 
         function handleCategorySubmit(e) {
             e.preventDefault();
+            if (!hasPermission('edit_budget')) {
+                showToast("Only Admins and Managers can add categories.", "error");
+                return;
+            }
             const type = document.getElementById('catType').value;
             const name = document.getElementById('catName').value.trim();
             const color = document.getElementById('catColor').value;
 
             if (!name) return;
 
-            const listKey = type.toLowerCase();
-            if (!categories[listKey].includes(name)) {
-                categories[listKey].push(name);
+            if (type === 'INCOME') {
+                if (!categories.income.includes(name)) categories.income.push(name);
+            } else {
+                if (!categories.expense.includes(name)) categories.expense.push(name);
             }
             categoryColors[name] = color;
 
             saveData();
             closeModal('categoryModal');
-            renderCategoriesView();
             updateUI();
-            showToast("Category updated!", "success");
+            showToast(`Category "${name}" added.`, "success");
         }
 
         function deleteCategory(type, name) {
-            const listKey = type.toLowerCase();
-            categories[listKey] = categories[listKey].filter(c => c !== name);
+            if (!hasPermission('edit_budget')) {
+                showToast("Only Admins and Managers can delete categories.", "error");
+                return;
+            }
+            if (type === 'INCOME') {
+                categories.income = categories.income.filter(c => c !== name);
+            } else {
+                categories.expense = categories.expense.filter(c => c !== name);
+            }
             saveData();
-            renderCategoriesView();
             updateUI();
-            showToast("Category removed.", "info");
+            showToast(`Category "${name}" removed.`, "info");
         }
 
         function renderCategoriesView() {
             const grid = document.getElementById('categoriesGrid');
             if (!grid) return;
-            grid.innerHTML = '';
 
-            ['expense', 'income'].forEach(type => {
-                const card = document.createElement('div');
-                card.className = "bg-cream-50 p-5 rounded-2xl border border-cream-200 space-y-3";
-                
-                const catListHtml = categories[type].map(c => `
-                    <div class="flex justify-between items-center bg-white p-2.5 rounded-xl border border-cream-200 shadow-sm">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background-color: ${categoryColors[c] || '#B6B644'}"></span>
-                            <span class="text-xs font-bold text-gray-800">${c}</span>
-                        </div>
-                        <button onclick="deleteCategory('${type}', '${c}')" class="text-gray-400 hover:text-rose-600 text-xs p-1"><i class="fa-regular fa-trash-can"></i></button>
-                    </div>
-                `).join('');
+            const renderBadgeList = (list, type) => list.map(name => `
+                <div class="flex items-center justify-between p-2.5 bg-cream-50 rounded-xl border border-cream-200">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold text-white" style="background-color: ${categoryColors[name] || '#B6B644'}">${name}</span>
+                    ${hasPermission('edit_budget') ? `
+                        <button onclick="deleteCategory('${type}', '${name}')" class="text-gray-400 hover:text-guava-600 text-xs p-1"><i class="fa-solid fa-xmark"></i></button>
+                    ` : ''}
+                </div>
+            `).join('');
 
-                card.innerHTML = `
-                    <h3 class="font-bold text-sm text-brand-700 uppercase tracking-wide border-b border-cream-200 pb-2">${type} Categories</h3>
-                    <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                        ${catListHtml}
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+            grid.innerHTML = `
+                <div class="bg-white p-5 rounded-xl border border-cream-200 space-y-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-guava-600">Expense Categories (${categories.expense.length})</h3>
+                    <div class="space-y-2">${renderBadgeList(categories.expense, 'EXPENSE') || '<p class="text-xs text-gray-400">None</p>'}</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-cream-200 space-y-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700">Income Categories (${categories.income.length})</h3>
+                    <div class="space-y-2">${renderBadgeList(categories.income, 'INCOME') || '<p class="text-xs text-gray-400">None</p>'}</div>
+                </div>
+            `;
         }
 
-        // Charts update logic
-        function initCharts() {
-            const ctxCat = document.getElementById('categoryChart').getContext('2d');
-            categoryChart = new Chart(ctxCat, {
-                type: 'doughnut',
-                data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 2, borderColor: '#FFFFFF' }] },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'right', labels: { font: { family: 'Inter', size: 11 }, boxWidth: 10, borderRadius: 3 } },
-                        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ₱${(ctx.raw || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}` } }
-                    },
-                    cutout: '65%'
-                }
-            });
+        // Export & Print Options
+        function triggerPrint(mode = 'dashboard') {
+            document.getElementById('printReportDate').textContent = `Generated on: ${new Date().toLocaleString()}`;
+            const brName = activeBranchId === 'ALL' ? 'All Branches (Consolidated)' : branches.find(b => b.id === activeBranchId)?.name || activeBranchId;
+            document.getElementById('printReportBranch').textContent = `Active Branch Filter: ${brName}`;
 
-            const ctxBranch = document.getElementById('branchComparisonChart').getContext('2d');
-            branchComparisonChart = new Chart(ctxBranch, {
-                type: 'bar',
-                data: {
-                    labels: [],
-                    datasets: [
-                        { label: 'Income', data: [], backgroundColor: '#B6B644', borderRadius: 6 },
-                        { label: 'Expense', data: [], backgroundColor: '#F0816D', borderRadius: 6 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'top', labels: { font: { family: 'Inter', size: 11 } } },
-                        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ₱${(ctx.raw || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}` } }
-                    },
-                    scales: {
-                        x: { grid: { display: false } },
-                        y: { ticks: { callback: value => '₱' + value } }
-                    }
-                }
-            });
-        }
+            const bankFilterVal = document.getElementById('filterBankAccount') ? document.getElementById('filterBankAccount').value : 'ALL';
+            const bankFilterLabel = bankFilterVal === 'ALL' ? 'All Bank Accounts' : getBankAccountLabel(bankFilterVal);
+            const printBankEl = document.getElementById('printReportAccount');
+            if (printBankEl) printBankEl.textContent = `Bank Account Filter: ${bankFilterLabel}`;
 
-        function updateCharts() {
-            const activeTx = getActiveTransactions();
-            const expTotals = {};
-            activeTx.filter(t => t.type === 'EXPENSE').forEach(t => {
-                expTotals[t.category] = (expTotals[t.category] || 0) + t.amount;
-            });
-            const catLabels = Object.keys(expTotals);
-            const catData = Object.values(expTotals);
-            const catColors = catLabels.map(c => categoryColors[c] || '#4B5563');
+            if (mode === 'products') switchTab('products');
+            else if (mode === 'suppliers') switchTab('suppliers');
+            else if (mode === 'banks') switchTab('banks');
+            else switchTab('dashboard');
 
-            const noCat = document.getElementById('noCatChartData');
-            if (noCat) noCat.classList.toggle('hidden', catLabels.length > 0);
-            if (categoryChart) {
-                categoryChart.data.labels = catLabels;
-                categoryChart.data.datasets[0].data = catData;
-                categoryChart.data.datasets[0].backgroundColor = catColors;
-                categoryChart.update();
-            }
-
-            const branchLabels = branches.map(b => `${b.code}`);
-            const branchIncome = branches.map(b => {
-                return transactions.filter(t => t.branchId === b.id && t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
-            });
-            const branchExpense = branches.map(b => {
-                return transactions.filter(t => t.branchId === b.id && t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
-            });
-
-            const noBranch = document.getElementById('noBranchChartData');
-            if (noBranch) noBranch.classList.toggle('hidden', branches.length === 0);
-            if (branchComparisonChart) {
-                branchComparisonChart.data.labels = branchLabels;
-                branchComparisonChart.data.datasets[0].data = branchIncome;
-                branchComparisonChart.data.datasets[1].data = branchExpense;
-                branchComparisonChart.update();
-            }
+            setTimeout(() => {
+                window.print();
+            }, 150);
         }
 
         function exportToCSV() {
-            const activeTx = getActiveTransactions();
-            if (activeTx.length === 0) {
-                showToast("No data available to export.", "error");
+            if (filteredTransactions.length === 0) {
+                showToast("No records available to export.", "error");
                 return;
             }
 
-            const headers = ["ID", "Branch Code", "Type", "Date", "Category", "Payment Method", "Items Description", "Amount (PHP)", "Notes"];
-            const csvRows = [headers.join(",")];
-
-            activeTx.forEach(t => {
-                const br = branches.find(b => b.id === t.branchId);
-                const itemsDesc = t.items && t.items.length > 0
-                    ? t.items.map(i => `${i.name} (x${i.qty} @ ₱${i.price})`).join(" | ")
-                    : "—";
-
-                const row = [
-                    `"${t.id}"`,
-                    `"${br ? br.code : 'MAIN'}"`,
-                    `"${t.type}"`,
-                    `"${t.date}"`,
-                    `"${t.category}"`,
-                    `"${t.paymentMethod}"`,
-                    `"${itemsDesc.replace(/"/g, '""')}"`,
-                    t.amount.toFixed(2),
-                    `"${(t.notes || '').replace(/"/g, '""')}"`
-                ];
-                csvRows.push(row.join(","));
+            const headers = ['Date', 'Branch', 'Type', 'Category', 'Bank / Payment Account', 'Supplier', 'Line Items', 'Amount (PHP)', 'Logged By', 'Role', 'Notes'];
+            const rows = filteredTransactions.map(tx => {
+                const br = branches.find(b => b.id === tx.branchId);
+                const sup = suppliers.find(s => s.id === tx.supplierId);
+                const bankAccName = getBankAccountLabel(tx.bankAccountId, tx.paymentMethod);
+                const itemsStr = Array.isArray(tx.lineItems)
+                    ? tx.lineItems.map(i => `${i.name} (x${i.qty} @ ${i.price})`).join('; ')
+                    : '';
+                return [
+                    tx.date,
+                    br ? `${br.code} - ${br.name}` : '-',
+                    tx.type,
+                    `"${tx.category.replace(/"/g, '""')}"`,
+                    `"${bankAccName.replace(/"/g, '""')}"`,
+                    `"${sup ? sup.name.replace(/"/g, '""') : ''}"`,
+                    `"${itemsStr.replace(/"/g, '""')}"`,
+                    (parseFloat(tx.amount) || 0).toFixed(2),
+                    `"${(tx.createdByName || '').replace(/"/g, '""')}"`,
+                    tx.createdByRole || '',
+                    `"${(tx.notes || '').replace(/"/g, '""')}"`
+                ].join(',');
             });
 
-            const blob = new Blob([csvRows.join("\n")], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `JungleBase_Report_${activeBranchId}_${new Date().toISOString().split('T')[0]}.csv`);
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            const brSuffix = activeBranchId === 'ALL' ? 'all_branches' : branches.find(b => b.id === activeBranchId)?.code || activeBranchId;
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `jungle_base_tracker_${brSuffix}_${new Date().toISOString().split('T')[0]}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-
-            showToast("Exported to CSV!", "success");
+            showToast(`Exported ${filteredTransactions.length} records to CSV.`, "success");
         }
 
-        function confirmClearAll() {
-            if (!hasPermission('clear_all')) {
-                showToast("Permission denied: Only Admins can clear all system data.", "error");
-                return;
-            }
-            if (window.confirm("Are you sure you want to clear ALL transactions, products, suppliers, and custom categories?")) {
-                transactions = [];
-                suppliers = [];
-                products = [];
-                saveData();
-                updateUI();
-                showToast("All data cleared.", "info");
-            }
+        // Formatting & Toast Utilities
+        function formatCurrency(val) {
+            return '₱' + (parseFloat(val) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function showToast(message, type = "info") {
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const parts = dateString.split('-');
+            if (parts.length !== 3) return dateString;
+            const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+            return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        let toastTimeout = null;
+        function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            const toastIcon = document.getElementById('toastIcon');
+            const icon = document.getElementById('toastIcon');
+            const msgEl = document.getElementById('toastMessage');
 
-            toastMessage.textContent = message;
-
-            if (type === "success") {
-                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
-            } else if (type === "error") {
-                toastIcon.className = "fa-solid fa-triangle-exclamation text-rose-400 text-lg";
+            msgEl.textContent = msg;
+            if (type === 'error') {
+                icon.className = 'fa-solid fa-circle-xmark text-guava-400 text-lg';
+            } else if (type === 'info') {
+                icon.className = 'fa-solid fa-circle-info text-banana-400 text-lg';
             } else {
-                toastIcon.className = "fa-solid fa-circle-info text-amber-400 text-lg";
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
             }
 
             toast.classList.remove('translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-
-            setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
             }, 3000);
         }
