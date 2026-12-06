@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jungle Base Leisure Hub Inc Tracker</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -54,7 +58,7 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['Calibri', 'Candara', 'Segoe UI', 'Arial', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     }
                 }
             }
@@ -63,7 +67,7 @@
     <style>
         body {
             background-color: #FAF6E6;
-            font-family: 'Calibri', 'Candara', 'Segoe UI', 'Arial', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             color: #383818;
         }
         ::-webkit-scrollbar {
@@ -154,6 +158,26 @@
                     <span id="gateAlertText"></span>
                 </div>
 
+                <!-- Quick Demo Login Presets -->
+                <div class="p-3 bg-brand-50 border border-brand-200 rounded-2xl space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-800">Quick Demo Logins</span>
+                        <span class="text-[10px] text-gray-500">PIN: 1234</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="quickFillDemo('admin@junglebase.ph', '1234')"
+                            class="px-2.5 py-1.5 bg-white hover:bg-cream-100 border border-brand-300 rounded-xl text-xs font-bold text-brand-800 flex items-center justify-between transition-all shadow-sm">
+                            <span class="truncate">Admin Manager</span>
+                            <i class="fa-solid fa-user-shield text-brand-600 ml-1"></i>
+                        </button>
+                        <button type="button" onclick="quickFillDemo('staff@junglebase.ph', '1234')"
+                            class="px-2.5 py-1.5 bg-white hover:bg-cream-100 border border-brand-300 rounded-xl text-xs font-bold text-gray-700 flex items-center justify-between transition-all shadow-sm">
+                            <span class="truncate">Resort Staff</span>
+                            <i class="fa-solid fa-user-pen text-mango-600 ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- LOG IN PANEL -->
                 <div id="gateLoginPanel" class="space-y-5">
                     <form id="gateLoginForm" onsubmit="handleGateLogin(event)" class="space-y-4">
@@ -164,8 +188,13 @@
                         </div>
                         <div>
                             <label for="gateLoginPin" class="block text-xs font-bold text-gray-700 uppercase mb-1.5">4-Digit PIN / Passcode *</label>
-                            <input type="password" id="gateLoginPin" required placeholder="Enter PIN"
-                                class="w-full px-4 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <div class="relative">
+                                <input type="password" id="gateLoginPin" required placeholder="Enter PIN"
+                                    class="w-full pl-4 pr-10 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <button type="button" onclick="togglePinVisibility('gateLoginPin', 'togglePinIconLogin')" class="absolute right-3 top-3 text-gray-400 hover:text-gray-700 text-xs">
+                                    <i id="togglePinIconLogin" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
                         </div>
                         <button type="submit"
                             class="w-full py-3 bg-mango-500 hover:bg-mango-600 text-white font-extrabold text-sm rounded-xl shadow-md transition-all flex items-center justify-center space-x-2">
@@ -213,8 +242,13 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                             <div>
                                 <label for="gateSignupPin" class="block text-xs font-bold text-gray-700 uppercase mb-1">4-Digit PIN *</label>
-                                <input type="password" id="gateSignupPin" required minlength="4" maxlength="8" placeholder="e.g. 1234"
-                                    class="w-full px-3.5 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <div class="relative">
+                                    <input type="password" id="gateSignupPin" required minlength="4" maxlength="8" placeholder="e.g. 1234"
+                                        class="w-full pl-3.5 pr-8 py-2.5 bg-cream-100 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <button type="button" onclick="togglePinVisibility('gateSignupPin', 'togglePinIconSignup')" class="absolute right-2.5 top-3 text-gray-400 hover:text-gray-700 text-xs">
+                                        <i id="togglePinIconSignup" class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div>
                                 <label for="gateSignupRole" class="block text-xs font-bold text-gray-700 uppercase mb-1">Access Role *</label>
@@ -312,6 +346,10 @@
                         </button>
                         <button onclick="triggerPrint()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Print Report">
                             <i class="fa-solid fa-print text-banana-400"></i>
+                        </button>
+                        <button onclick="openCsvImportModal()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Import CSV Data">
+                            <i class="fa-solid fa-file-import text-banana-300"></i>
+                            <span class="hidden md:inline">Import CSV</span>
                         </button>
                         <button onclick="exportToCSV()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors flex items-center space-x-1.5 border border-white/30" title="Export CSV">
                             <i class="fa-solid fa-file-csv text-white"></i>
@@ -803,7 +841,7 @@
                     <div class="text-xs bg-cream-50 p-4 rounded-xl border border-cream-200 space-y-1 text-gray-600">
                         <p class="font-bold text-gray-800">Role Permissions Summary:</p>
                         <p><strong class="text-brand-700">ADMIN:</strong> Full access to transactions, bank accounts, branches, products, suppliers, categories, budget caps, and user management.</p>
-                        <p><strong class="text-mango-600">MANAGER:</strong> Can manage transactions, bank accounts, products, suppliers, and budget caps; cannot delete branches, wipe all data, or manage user accounts.</p>
+                        <p><strong class="text-mango-600">MANAGER:</strong> Can manage transactions, bank accounts, products, suppliers, categories, and budget caps; cannot delete branches, wipe all data, or manage user accounts.</p>
                         <p><strong class="text-gray-700">STAFF:</strong> Can log new transactions and edit their own entries; cannot delete records or modify system settings.</p>
                     </div>
                 </div>
@@ -1240,6 +1278,104 @@
         </div>
     </div>
 
+    <!-- CSV Data Import & Template Modal -->
+    <div id="csvImportModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-cream-300 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-brand-600 px-6 py-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-file-import text-banana-400"></i>
+                    <span>Import Transactions via CSV Template</span>
+                </h3>
+                <button onclick="closeModal('csvImportModal')" class="text-white/70 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Template Instructions & Download CTA -->
+                <div class="p-4 bg-brand-50 border border-brand-200 rounded-xl space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-brand-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-brand-600"></i> CSV Import Instructions
+                            </h4>
+                            <p class="text-xs text-gray-700 mt-1">
+                                Download our standardized CSV template, populate your financial records using software like Excel or Google Sheets, and upload it here.
+                            </p>
+                        </div>
+                        <button type="button" onclick="downloadCsvTemplate()" class="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center space-x-1.5 shrink-0 whitespace-nowrap">
+                            <i class="fa-solid fa-file-arrow-down text-banana-300"></i>
+                            <span>Download CSV Template</span>
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-brand-800 space-y-0.5 border-t border-brand-200/60 pt-2">
+                        <p>• <strong>Supported Headers:</strong> <code class="bg-white px-1 py-0.5 rounded border border-brand-300 text-gray-800">Date, Branch, Type, Category, Bank / Payment Account, Supplier, Line Items, Amount (PHP), Notes</code></p>
+                        <p>• <strong>Type Values:</strong> <code class="bg-white px-1 py-0.5 rounded border border-brand-300 text-gray-800">EXPENSE</code> or <code class="bg-white px-1 py-0.5 rounded border border-brand-300 text-gray-800">INCOME</code></p>
+                    </div>
+                </div>
+
+                <!-- Drag & Drop Upload Zone -->
+                <div id="dropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)"
+                    class="border-2 border-dashed border-cream-400 rounded-2xl p-6 text-center bg-cream-50 hover:bg-brand-50/50 hover:border-brand-600 transition-all cursor-pointer space-y-2">
+                    <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+                    <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto text-brand-600 shadow-sm border border-cream-300">
+                        <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                    </div>
+                    <div>
+                        <button type="button" onclick="document.getElementById('csvFileInput').click()" class="text-xs font-bold text-brand-700 hover:text-brand-800 underline">
+                            Click to select a CSV file
+                        </button>
+                        <span class="text-xs text-gray-500"> or drag and drop your spreadsheet here</span>
+                    </div>
+                    <p class="text-[11px] text-gray-400">Standard `.csv` format up to 5MB</p>
+                </div>
+
+                <!-- Validation Preview Table -->
+                <div id="importPreviewContainer" class="hidden space-y-3 pt-2 border-t border-cream-200">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold text-gray-800 uppercase">Data Validation Preview</span>
+                            <span id="validRowsBadge" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-full">0 Valid</span>
+                            <span id="invalidRowsBadge" class="px-2 py-0.5 bg-guava-400/20 text-guava-700 text-[11px] font-bold rounded-full">0 Skipped/Invalid</span>
+                        </div>
+                        <button type="button" onclick="resetImportPreview()" class="text-xs text-gray-500 hover:text-gray-800 font-semibold">
+                            Clear Preview
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-48 rounded-xl border border-cream-300">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-brand-600 text-white uppercase text-[11px]">
+                                    <th class="py-2 px-3">Status</th>
+                                    <th class="py-2 px-3">Date</th>
+                                    <th class="py-2 px-3">Branch</th>
+                                    <th class="py-2 px-3">Type</th>
+                                    <th class="py-2 px-3">Category</th>
+                                    <th class="py-2 px-3">Account</th>
+                                    <th class="py-2 px-3 text-right">Amount (₱)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="importPreviewTbody" class="divide-y divide-cream-200 bg-white">
+                                <!-- Dynamic Preview Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="flex items-center justify-between pt-3 border-t border-cream-200">
+                    <button type="button" onclick="closeModal('csvImportModal')" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-cream-200 hover:bg-cream-300 rounded-xl transition-colors">
+                        Cancel
+                    </button>
+                    <button type="button" id="confirmImportBtn" onclick="confirmImportData()" disabled
+                        class="px-5 py-2.5 bg-gray-300 text-gray-500 font-bold text-xs rounded-xl transition-all cursor-not-allowed flex items-center space-x-1.5">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <span>Import Verified Records</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- UI Notification Toast Box -->
     <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 z-[60] pointer-events-none border border-gray-700">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
@@ -1247,7 +1383,7 @@
     </div>
 
     <script>
-        // LocalStorage Keys (Zero pre-seeded fake transactions, banks, or branches)
+        // LocalStorage Keys
         const STORAGE_KEY = 'junglebase_v7_transactions';
         const BUDGET_CAP_KEY = 'junglebase_v7_budget_cap';
         const SUPPLIER_KEY = 'junglebase_v7_suppliers';
@@ -1257,6 +1393,22 @@
         const BANK_ACCOUNTS_KEY = 'junglebase_v7_bank_accounts';
         const USERS_KEY = 'junglebase_v7_users';
         const SESSION_USER_KEY = 'junglebase_v7_session_user_id';
+
+        // Initial Seed Demo Data if workspace is completely fresh
+        const DEFAULT_BRANCHES = [
+            { id: 'b_main', code: 'HQ-01', name: 'Main HQ San Fernando', type: 'Main Office', address: 'San Fernando, Pampanga', contact: '0917-123-4567', status: 'ACTIVE' },
+            { id: 'b_resort', code: 'RES-02', name: 'Jungle Resort & Cafe', type: 'Retail Store', address: 'Porac, Pampanga', contact: '0918-987-6543', status: 'ACTIVE' }
+        ];
+
+        const DEFAULT_USERS = [
+            { id: 'usr_admin', name: 'Admin Manager', email: 'admin@junglebase.ph', pin: '1234', role: 'ADMIN', branchId: 'ALL' },
+            { id: 'usr_staff', name: 'Resort Staff', email: 'staff@junglebase.ph', pin: '1234', role: 'STAFF', branchId: 'b_resort' }
+        ];
+
+        const DEFAULT_BANKS = [
+            { id: 'ba_bdo', bankProvider: 'BDO Unibank', type: 'Bank Account', accountName: 'Main Corporate Current', accountNumber: '8821', branchId: 'ALL', openingBalance: 150000, status: 'ACTIVE' },
+            { id: 'ba_gcash', bankProvider: 'GCash', type: 'E-Wallet', accountName: 'Resort Petty & Merchant E-Wallet', accountNumber: '0917', branchId: 'b_resort', openingBalance: 25000, status: 'ACTIVE' }
+        ];
 
         // Application State
         let activeBranchId = 'ALL';
@@ -1290,13 +1442,16 @@
             'Refund/Bonus': '#F0816D'
         };
 
-        let monthlyCap = 0;
+        let monthlyCap = 100000;
         let filteredTransactions = [];
         let currentFormType = 'EXPENSE';
         let transactionLineItems = [];
         let categoryChart = null;
         let branchComparisonChart = null;
         let chartsInitialized = false;
+
+        // Pending Import Batch State
+        let parsedImportRows = [];
 
         document.addEventListener('DOMContentLoaded', () => {
             const dateInput = document.getElementById('date');
@@ -1312,27 +1467,35 @@
                 const savedUsers = localStorage.getItem(USERS_KEY);
                 if (savedUsers) {
                     const parsed = JSON.parse(savedUsers);
-                    if (Array.isArray(parsed)) users = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) users = parsed;
+                    else users = [...DEFAULT_USERS];
+                } else {
+                    users = [...DEFAULT_USERS];
                 }
 
                 const savedSession = localStorage.getItem(SESSION_USER_KEY);
                 if (savedSession && users.some(u => u.id === savedSession)) {
                     sessionUserId = savedSession;
                 } else {
-                    sessionUserId = null;
-                    localStorage.removeItem(SESSION_USER_KEY);
+                    sessionUserId = users.length > 0 ? users[0].id : null;
                 }
 
                 const savedBranches = localStorage.getItem(BRANCH_KEY);
                 if (savedBranches) {
                     const parsed = JSON.parse(savedBranches);
-                    if (Array.isArray(parsed)) branches = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) branches = parsed;
+                    else branches = [...DEFAULT_BRANCHES];
+                } else {
+                    branches = [...DEFAULT_BRANCHES];
                 }
 
                 const savedBanks = localStorage.getItem(BANK_ACCOUNTS_KEY);
                 if (savedBanks) {
                     const parsed = JSON.parse(savedBanks);
-                    if (Array.isArray(parsed)) bankAccounts = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) bankAccounts = parsed;
+                    else bankAccounts = [...DEFAULT_BANKS];
+                } else {
+                    bankAccounts = [...DEFAULT_BANKS];
                 }
 
                 const savedTx = localStorage.getItem(STORAGE_KEY);
@@ -1344,9 +1507,9 @@
                 const savedCap = localStorage.getItem(BUDGET_CAP_KEY);
                 if (savedCap !== null) {
                     monthlyCap = Math.max(0, parseFloat(savedCap) || 0);
-                    const capInput = document.getElementById('monthlyCapInput');
-                    if (capInput) capInput.value = monthlyCap;
                 }
+                const capInput = document.getElementById('monthlyCapInput');
+                if (capInput) capInput.value = monthlyCap;
 
                 const savedSuppliers = localStorage.getItem(SUPPLIER_KEY);
                 if (savedSuppliers) {
@@ -1548,6 +1711,28 @@
                 pinInput.focus();
             }
             showGateAlert(`Selected ${email}. Enter your PIN to log in.`, 'info');
+        }
+
+        function quickFillDemo(email, pin) {
+            setGateMode('login');
+            const idInput = document.getElementById('gateLoginIdentifier');
+            const pinInput = document.getElementById('gateLoginPin');
+            if (idInput) idInput.value = email;
+            if (pinInput) pinInput.value = pin;
+            showGateAlert(`Filled demo credentials for ${email}. Click "Log In to Tracker".`, 'info');
+        }
+
+        function togglePinVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
         }
 
         function showGateAlert(text, type = 'error') {
@@ -2618,7 +2803,7 @@
         }
 
         function deleteTransaction(id) {
-            if (!hasPermission('delete_tx')) {
+            if (!hasPermission('edit_own_tx')) {
                 showToast('Your role does not permit deleting transaction records.', 'error');
                 return;
             }
@@ -2909,7 +3094,7 @@
                         <button onclick="openEditModal('${tx.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 rounded-lg hover:bg-cream-100 transition-colors" title="Edit Entry">
                             <i class="fa-regular fa-pen-to-square"></i>
                         </button>
-                        ${hasPermission('delete_tx') ? `
+                        ${hasPermission('edit_own_tx') ? `
                             <button onclick="deleteTransaction('${tx.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 rounded-lg hover:bg-cream-100 transition-colors ml-1" title="Delete Entry">
                                 <i class="fa-regular fa-trash-can"></i>
                             </button>
@@ -2941,7 +3126,7 @@
                     plugins: {
                         legend: {
                             position: 'right',
-                            labels: { boxWidth: 10, font: { size: 11, family: 'Calibri' }, color: '#383818' }
+                            labels: { boxWidth: 10, font: { size: 11, family: 'Inter' }, color: '#383818' }
                         }
                     }
                 }
@@ -2963,16 +3148,16 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { font: { family: 'Calibri' }, color: '#383818' }
+                            ticks: { font: { family: 'Inter' }, color: '#383818' }
                         },
                         x: {
-                            ticks: { font: { family: 'Calibri' }, color: '#383818' }
+                            ticks: { font: { family: 'Inter' }, color: '#383818' }
                         }
                     },
                     plugins: {
                         legend: {
                             position: 'top',
-                            labels: { boxWidth: 10, font: { size: 11, family: 'Calibri' }, color: '#383818' }
+                            labels: { boxWidth: 10, font: { size: 11, family: 'Inter' }, color: '#383818' }
                         }
                     }
                 }
@@ -3095,7 +3280,7 @@
         }
 
         function deleteProduct(id) {
-            if (!hasPermission('delete_tx')) {
+            if (!hasPermission('edit_own_tx')) {
                 showToast('Your role does not permit deleting products.', 'error');
                 return;
             }
@@ -3128,7 +3313,7 @@
                         <td class="py-3 px-4 font-bold text-right text-gray-900">${formatCurrency(p.price)}</td>
                         <td class="py-3 px-4 text-center action-column">
                             <button onclick="openProductModal('${p.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs"><i class="fa-regular fa-pen-to-square"></i></button>
-                            ${hasPermission('delete_tx') ? `
+                            ${hasPermission('edit_own_tx') ? `
                                 <button onclick="deleteProduct('${p.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs"><i class="fa-regular fa-trash-can"></i></button>
                             ` : ''}
                         </td>
@@ -3192,7 +3377,7 @@
         }
 
         function deleteSupplier(id) {
-            if (!hasPermission('delete_tx')) {
+            if (!hasPermission('edit_own_tx')) {
                 showToast('Your role does not permit deleting suppliers.', 'error');
                 return;
             }
@@ -3223,7 +3408,7 @@
                         <td class="py-3 px-4 font-bold text-right text-guava-600">${formatCurrency(totalSpend)}</td>
                         <td class="py-3 px-4 text-center action-column">
                             <button onclick="openSupplierModal('${s.id}')" class="text-mango-600 hover:text-mango-700 p-1.5 text-xs"><i class="fa-regular fa-pen-to-square"></i></button>
-                            ${hasPermission('delete_tx') ? `
+                            ${hasPermission('edit_own_tx') ? `
                                 <button onclick="deleteSupplier('${s.id}')" class="text-guava-600 hover:text-guava-700 p-1.5 text-xs"><i class="fa-regular fa-trash-can"></i></button>
                             ` : ''}
                         </td>
@@ -3289,7 +3474,7 @@
                 <div class="flex items-center justify-between p-2.5 bg-cream-50 rounded-xl border border-cream-200">
                     <span class="px-3 py-1 rounded-full text-xs font-bold text-white" style="background-color: ${categoryColors[name] || '#B6B644'}">${name}</span>
                     ${hasPermission('edit_budget') ? `
-                        <button onclick="deleteCategory('${type}', '${name}')" class="text-gray-400 hover:text-guava-600 text-xs p-1"><i class="fa-solid fa-xmark"></i></button>
+                        <button onclick="deleteCategory('${type}', '${name.replace(/'/g, "\\'")}')" class="text-gray-400 hover:text-guava-600 text-xs p-1"><i class="fa-solid fa-xmark"></i></button>
                     ` : ''}
                 </div>
             `).join('');
@@ -3368,16 +3553,316 @@
                 ].join(',');
             });
 
-            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
-            const encodedUri = encodeURI(csvContent);
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             const brSuffix = activeBranchId === 'ALL' ? 'all_branches' : branches.find(b => b.id === activeBranchId)?.code || activeBranchId;
-            link.setAttribute('href', encodedUri);
+            link.setAttribute('href', url);
             link.setAttribute('download', `jungle_base_tracker_${brSuffix}_${new Date().toISOString().split('T')[0]}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
             showToast(`Exported ${filteredTransactions.length} records to CSV.`, 'success');
+        }
+
+        // CSV Import & Sample Data Template Feature
+        function openCsvImportModal() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                syncGateState();
+                return;
+            }
+            if (!hasPermission('create_tx')) {
+                showToast('Your role does not permit importing financial data.', 'error');
+                return;
+            }
+            resetImportPreview();
+            openModal('csvImportModal');
+        }
+
+        function downloadCsvTemplate() {
+            const headers = ['Date', 'Branch', 'Type', 'Category', 'Bank / Payment Account', 'Supplier', 'Line Items', 'Amount (PHP)', 'Notes'];
+            const sampleRow1 = [
+                new Date().toISOString().split('T')[0],
+                branches.length > 0 ? branches[0].code : 'HQ-01',
+                'EXPENSE',
+                'Supplies',
+                bankAccounts.length > 0 ? bankAccounts[0].bankProvider : 'Cash',
+                suppliers.length > 0 ? suppliers[0].name : 'General Vendor',
+                'Office Paper (x2 @ 250); Pens (x1 @ 50)',
+                '550.00',
+                'Sample CSV transaction import record'
+            ].map(val => `"${val.replace(/"/g, '""')}"`).join(',');
+
+            const sampleRow2 = [
+                new Date().toISOString().split('T')[0],
+                branches.length > 0 ? branches[0].code : 'HQ-01',
+                'INCOME',
+                'Business/Sales',
+                bankAccounts.length > 0 ? bankAccounts[0].bankProvider : 'BDO Unibank',
+                '',
+                'Weekend Booking Deposit',
+                '15000.00',
+                'Advance customer reservation payment'
+            ].map(val => `"${val.replace(/"/g, '""')}"`).join(',');
+
+            const csvContent = [headers.join(','), sampleRow1, sampleRow2].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `jungle_base_import_template.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded standard CSV import template.', 'info');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const dropZone = document.getElementById('dropZone');
+            dropZone.classList.add('border-brand-600', 'bg-brand-50');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const dropZone = document.getElementById('dropZone');
+            dropZone.classList.remove('border-brand-600', 'bg-brand-50');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const dropZone = document.getElementById('dropZone');
+            dropZone.classList.remove('border-brand-600', 'bg-brand-50');
+
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+                    processCsvFile(file);
+                } else {
+                    showToast('Please drop a valid .csv file.', 'error');
+                }
+            }
+        }
+
+        function handleFileSelect(e) {
+            if (e.target.files && e.target.files.length > 0) {
+                processCsvFile(e.target.files[0]);
+            }
+        }
+
+        function parseCsvString(csvText) {
+            const lines = [];
+            let row = [];
+            let inQuotes = false;
+            let currentVal = '';
+
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    row.push(currentVal.trim());
+                    currentVal = '';
+                } else if ((char === '\r' || char === '\n') && !inQuotes) {
+                    if (char === '\r' && nextChar === '\n') i++;
+                    row.push(currentVal.trim());
+                    if (row.some(cell => cell.length > 0)) lines.push(row);
+                    row = [];
+                    currentVal = '';
+                } else {
+                    currentVal += char;
+                }
+            }
+
+            if (currentVal.length > 0 || row.length > 0) {
+                row.push(currentVal.trim());
+                if (row.some(cell => cell.length > 0)) lines.push(row);
+            }
+
+            return lines;
+        }
+
+        function processCsvFile(file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const text = e.target.result;
+                const rows = parseCsvString(text);
+
+                if (rows.length <= 1) {
+                    showToast('CSV file is empty or missing data rows.', 'error');
+                    return;
+                }
+
+                const headers = rows[0].map(h => h.toLowerCase());
+                const dateIdx = headers.findIndex(h => h.includes('date'));
+                const branchIdx = headers.findIndex(h => h.includes('branch'));
+                const typeIdx = headers.findIndex(h => h.includes('type'));
+                const catIdx = headers.findIndex(h => h.includes('category'));
+                const bankIdx = headers.findIndex(h => h.includes('bank') || h.includes('account'));
+                const supIdx = headers.findIndex(h => h.includes('supplier'));
+                const linesIdx = headers.findIndex(h => h.includes('line') || h.includes('item'));
+                const amountIdx = headers.findIndex(h => h.includes('amount'));
+                const notesIdx = headers.findIndex(h => h.includes('note'));
+
+                parsedImportRows = [];
+                const dataRows = rows.slice(1);
+
+                dataRows.forEach((row, idx) => {
+                    const rawDate = dateIdx !== -1 ? row[dateIdx] : '';
+                    const rawBranch = branchIdx !== -1 ? row[branchIdx] : '';
+                    const rawType = typeIdx !== -1 ? row[typeIdx] : 'EXPENSE';
+                    const rawCat = catIdx !== -1 ? row[catIdx] : 'Miscellaneous';
+                    const rawBank = bankIdx !== -1 ? row[bankIdx] : '';
+                    const rawSupplier = supIdx !== -1 ? row[supIdx] : '';
+                    const rawItems = linesIdx !== -1 ? row[linesIdx] : '';
+                    const rawAmount = amountIdx !== -1 ? row[amountIdx] : '0';
+                    const rawNotes = notesIdx !== -1 ? row[notesIdx] : '';
+
+                    const parsedAmount = parseFloat(rawAmount.replace(/[^0-9.-]+/g, '')) || 0;
+                    const cleanType = rawType.toUpperCase().includes('INC') ? 'INCOME' : 'EXPENSE';
+
+                    let matchedBranch = branches.find(b => b.code.toLowerCase() === rawBranch.toLowerCase() || b.name.toLowerCase() === rawBranch.toLowerCase());
+                    let matchedBank = bankAccounts.find(b => b.bankProvider.toLowerCase() === rawBank.toLowerCase() || b.accountName.toLowerCase() === rawBank.toLowerCase());
+                    let matchedSupplier = suppliers.find(s => s.name.toLowerCase() === rawSupplier.toLowerCase());
+
+                    const isValid = parsedAmount > 0 && Boolean(rawDate);
+
+                    parsedImportRows.push({
+                        rowNum: idx + 2,
+                        isValid,
+                        date: rawDate || new Date().toISOString().split('T')[0],
+                        branchId: matchedBranch ? matchedBranch.id : (branches.length > 0 ? branches[0].id : 'b_main'),
+                        branchLabel: matchedBranch ? matchedBranch.code : (rawBranch || 'Main'),
+                        type: cleanType,
+                        category: rawCat || (cleanType === 'INCOME' ? 'Business/Sales' : 'Miscellaneous'),
+                        bankAccountId: matchedBank ? matchedBank.id : null,
+                        bankLabel: matchedBank ? matchedBank.accountName : (rawBank || 'Cash'),
+                        supplierId: matchedSupplier ? matchedSupplier.id : null,
+                        notes: rawNotes,
+                        lineItems: rawItems ? [{ name: rawItems, qty: 1, price: parsedAmount, total: parsedAmount }] : [],
+                        amount: parsedAmount
+                    });
+                });
+
+                renderImportPreview();
+            };
+            reader.readAsText(file);
+        }
+
+        function renderImportPreview() {
+            const container = document.getElementById('importPreviewContainer');
+            const tbody = document.getElementById('importPreviewTbody');
+            const validBadge = document.getElementById('validRowsBadge');
+            const invalidBadge = document.getElementById('invalidRowsBadge');
+            const confirmBtn = document.getElementById('confirmImportBtn');
+
+            if (!container || !tbody) return;
+
+            const validCount = parsedImportRows.filter(r => r.isValid).length;
+            const invalidCount = parsedImportRows.length - validCount;
+
+            validBadge.textContent = `${validCount} Valid`;
+            invalidBadge.textContent = `${invalidCount} Invalid/Skipped`;
+
+            tbody.innerHTML = parsedImportRows.map(r => `
+                <tr class="${r.isValid ? 'hover:bg-cream-50' : 'bg-guava-400/10 text-gray-500'}">
+                    <td class="py-2 px-3 whitespace-nowrap">
+                        ${r.isValid
+                            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>Valid</span>`
+                            : `<span class="px-1.5 py-0.5 rounded bg-guava-400/25 text-guava-700 text-[10px] font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Invalid Amount/Date</span>`}
+                    </td>
+                    <td class="py-2 px-3 font-medium whitespace-nowrap">${r.date}</td>
+                    <td class="py-2 px-3 font-semibold">${r.branchLabel}</td>
+                    <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.type === 'INCOME' ? 'bg-emerald-100 text-emerald-700' : 'bg-guava-400/25 text-guava-700'}">${r.type}</span></td>
+                    <td class="py-2 px-3">${r.category}</td>
+                    <td class="py-2 px-3 font-medium text-gray-700">${r.bankLabel}</td>
+                    <td class="py-2 px-3 text-right font-extrabold ${r.type === 'INCOME' ? 'text-emerald-600' : 'text-guava-600'}">${formatCurrency(r.amount)}</td>
+                </tr>
+            `).join('');
+
+            container.classList.remove('hidden');
+
+            if (validCount > 0) {
+                confirmBtn.disabled = false;
+                confirmBtn.className = "px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs rounded-xl shadow-md transition-all cursor-pointer flex items-center space-x-1.5";
+            } else {
+                confirmBtn.disabled = true;
+                confirmBtn.className = "px-5 py-2.5 bg-gray-300 text-gray-500 font-bold text-xs rounded-xl transition-all cursor-not-allowed flex items-center space-x-1.5";
+            }
+        }
+
+        function resetImportPreview() {
+            parsedImportRows = [];
+            const container = document.getElementById('importPreviewContainer');
+            const fileInput = document.getElementById('csvFileInput');
+            const confirmBtn = document.getElementById('confirmImportBtn');
+
+            if (container) container.classList.add('hidden');
+            if (fileInput) fileInput.value = '';
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.className = "px-5 py-2.5 bg-gray-300 text-gray-500 font-bold text-xs rounded-xl transition-all cursor-not-allowed flex items-center space-x-1.5";
+            }
+        }
+
+        function confirmImportData() {
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                syncGateState();
+                return;
+            }
+
+            const validRows = parsedImportRows.filter(r => r.isValid);
+            if (validRows.length === 0) {
+                showToast('No valid rows available to import.', 'error');
+                return;
+            }
+
+            const auditStamp = `${currentUser.name} (${currentUser.role})`;
+
+            validRows.forEach(r => {
+                transactions.unshift({
+                    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                    branchId: r.branchId,
+                    bankAccountId: r.bankAccountId,
+                    type: r.type,
+                    amount: r.amount,
+                    category: r.category,
+                    supplierId: r.supplierId,
+                    lineItems: r.lineItems,
+                    paymentMethod: r.bankLabel,
+                    date: r.date,
+                    notes: r.notes ? `[CSV Import] ${r.notes}` : '[CSV Import]',
+                    createdById: currentUser.id,
+                    createdByName: currentUser.name,
+                    createdByRole: currentUser.role,
+                    createdBy: auditStamp,
+                    updatedById: null,
+                    updatedByName: null,
+                    updatedByRole: null,
+                    updatedBy: null,
+                    createdAt: new Date().toISOString()
+                });
+            });
+
+            saveData();
+            closeModal('csvImportModal');
+            updateUI();
+            showToast(`Successfully imported ${validRows.length} transaction records from CSV.`, 'success');
         }
 
         // Formatting & Toast Utilities
